@@ -6,40 +6,8 @@
   <title>卷积神经网络 CNN 交互示意图</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="nav.js" defer></script>
-<style>
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.25rem;
-      padding: 0.375rem 0.75rem;
-      border-radius: 0.5rem;
-      font-size: 0.75rem;
-      font-weight: 500;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--foreground);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn:hover:not(:disabled) { border-color: var(--primary); }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-    .tab-btn {
-      padding: 0.5rem 0.875rem;
-      border-radius: 0.5rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      white-space: nowrap;
-      border: 1px solid transparent;
-      color: var(--muted-foreground);
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .tab-btn:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
-    .tab-btn.active { color: var(--primary-foreground); background: var(--primary); }
-    svg text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  <style>
+    .text-left { text-align: left; }
   </style>
 </head>
 <body>
@@ -47,7 +15,7 @@
   <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
     <header class="space-y-1">
       <h1 class="text-lg font-semibold tracking-tight">卷积神经网络（CNN）交互示意图</h1>
-      <p class="text-xs text-[var(--muted-foreground)]">小提示：你截图里公式显示的 <code class="font-mono">□ ... □</code> 是 <strong>向下取整符号 <code class="font-mono">⌊ ... ⌋</code></strong>（比如 <code class="font-mono">⌊2.9⌋ = 2</code>）。</p>
+      <p class="text-xs text-[var(--muted-foreground)]">小提示：部分教材或公式里显示的 <code class="font-mono">□ ... □</code> 是 <strong>向下取整符号 <code class="font-mono">⌊ ... ⌋</code></strong>（比如 <code class="font-mono">⌊2.9⌋ = 2</code>）。</p>
     </header>
 
     <nav class="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)]">
@@ -130,7 +98,7 @@
         </div>
 
         <!-- Clean original strip + aligned window list -->
-        <div id="sz-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <div id="sz-svg" class="w-full overflow-x-auto text-center"></div>
 
         <!-- Big simple answer + formula -->
         <div id="sz-steps" class="text-sm font-semibold bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-4 py-3 text-center"></div>
@@ -164,7 +132,7 @@
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">拖滑块试试 <strong>展平后长度 = 高 × 宽 × 通道数</strong>：</p>
         </div>
 
-        <div class="grid grid-cols-3 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
           <label class="space-y-1">
             <div class="flex justify-between"><span>高 H</span><span id="fl-h-v" class="font-mono font-bold"></span></div>
             <input id="fl-h" type="range" min="1" max="5" value="2" class="w-full accent-[var(--primary)]" />
@@ -325,7 +293,7 @@
 
       // Render as super readable HTML grid rows (sharp at every viewport width!)
       const colsStyle = `grid-template-columns: repeat(${padded}, minmax(34px, 46px));`;
-      let html = `<div class="inline-block bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">`;
+      let html = `<div class="inline-block text-left bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">`;
 
       // Header row showing the full strip
       html += `<div class="flex items-center gap-3">
@@ -370,8 +338,9 @@
         if (out > showMax) {
           html += `<div class="text-center text-xs text-[var(--muted-foreground)] py-1">…… 后面还有 ${out - showMax} 次，一共 ${out} 次 ……</div>`;
         }
-        if (remainTail > 0) {
-          const tailStart = windows[out - 1] + S;
+        const tailStart = valid && remainTail > 0 ? windows[out - 1] + S : padded;
+        const hasVisibleTail = remainTail > 0 && tailStart < padded;
+        if (hasVisibleTail) {
           const tailLen = padded - tailStart;
           const tailLabels = arr.slice(tailStart).map(x => x.label).join(', ');
           html += `<div class="flex items-center gap-3 pt-1">
@@ -395,11 +364,16 @@
       if (valid) {
         const raw = (padded - K) / S;
         const floorVal = Math.floor(raw);
+        const tailStart = windows[out - 1] + S;
         document.getElementById('sz-steps').innerHTML =
           `数出来：一共能盖 <strong style="color:var(--warning);font-size:1.1em">${out}</strong> 次 → 这一排的输出长度就是 <strong style="color:var(--success);font-size:1.1em">${out}</strong>`;
         document.getElementById('sz-formula').innerHTML =
           `<strong>写成偷懒公式：</strong><code class="font-mono">⌊(${N} + 2×${P} − ${K}) ÷ ${S}⌋ + 1 = ⌊${padded - K} ÷ ${S}⌋ + 1 = ${floorVal} + 1 = <strong>${out}</strong></code>` +
-          (remainTail > 0 ? ` <span style="color:var(--error)">（除不尽的小数舍掉，正好对应上面“盖不下”那几格！）</span>` : '') +
+          (remainTail > 0
+            ? (tailStart < padded
+                ? ` <span style="color:var(--error)">（除不尽的小数舍掉，正好对应上面“盖不下”那几格！）</span>`
+                : ` <span style="color:var(--error)">（除不尽的小数舍掉，下一步已超出右边界！）</span>`)
+            : '') +
           `<br/><strong>扩展到二维图片 + 多个框：</strong>横着盖 <strong>${out}</strong> 次，竖着也盖 <strong>${out}</strong> 次 → 一张 <strong>${out}×${out}</strong> 的表；一共准备了 <strong>${C}</strong> 个不同的框 → 最终输出形状：<strong class="font-mono" style="color:var(--success)">${out} × ${out} × ${C}</strong>。`;
       } else {
         document.getElementById('sz-steps').innerHTML = `<span style="color:var(--error)">盖不下，无法输出（请减小 K 或增大 P）</span>`;
@@ -485,7 +459,7 @@
 
       const chCols = ['var(--primary)', 'var(--warning)', 'var(--success)', 'var(--error)', 'var(--primary)', 'var(--warning)'];
       const cell = Math.max(12, Math.min(20, Math.floor(84 / Math.max(H, W))));
-      let svg = `<svg viewBox="0 0 600 185" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">`;
+      let svg = `<svg viewBox="0 0 600 192" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">`;
 
       // Draw stacked channels
       const stackShow = Math.min(C, 6);
@@ -494,7 +468,7 @@
         const ox = bx + i * 11, oy = by + (stackShow - 1 - i) * 7;
         svg += `<rect x="${ox}" y="${oy}" width="${W * cell}" height="${H * cell}" fill="color-mix(in srgb,${chCols[i]} 24%,var(--card))" stroke="${chCols[i]}" stroke-width="1.5" rx="2"/>`;
       }
-      svg += `<text x="${bx + W * cell / 2 + (stackShow - 1) * 5}" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${H}×${W}×${C} 特征图</text>`;
+      svg += `<text x="${bx + W * cell / 2 + (stackShow - 1) * 5}" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${H}×${W}×${C} 特征图</text>`;
 
       // Arrow 1
       svg += `<text x="208" y="96" text-anchor="middle" font-size="18" font-weight="700" fill="var(--muted-foreground)">→</text>`;
@@ -502,14 +476,14 @@
 
       // Flattened vertical vector representation
       const showBoxes = Math.min(total, 10);
-      const bh = 12, startY = 92 - (showBoxes * bh) / 2;
+      const bh = 11, startY = 82 - (showBoxes * bh) / 2;
       for (let i = 0; i < showBoxes; i++) {
         svg += `<rect x="262" y="${startY + i * bh}" width="44" height="${bh - 1}" fill="color-mix(in srgb,${chCols[i % chCols.length]} 26%,var(--card))" stroke="var(--border)" stroke-width="0.9"/>`;
       }
       if (total > showBoxes) {
-        svg += `<text x="284" y="${startY + showBoxes * bh + 13}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">…</text>`;
+        svg += `<text x="284" y="${startY + showBoxes * bh + 12}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">…</text>`;
       }
-      svg += `<text x="284" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">长度 ${total} 的一维向量</text>`;
+      svg += `<text x="284" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">长度 ${total} 的一维向量</text>`;
 
       // Dense lines to FC output
       const outYs = [58, 126];
@@ -524,7 +498,7 @@
         svg += `<rect x="440" y="${y - 18}" width="128" height="36" rx="10" fill="${i === 0 ? 'color-mix(in srgb,var(--success) 22%,var(--card))' : 'var(--card)'}" stroke="${i === 0 ? 'var(--success)' : 'var(--border)'}" stroke-width="1.8"/>`;
         svg += `<text x="504" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">${outLabels[i]}</text>`;
       });
-      svg += `<text x="504" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">全连接层输出分数</text>`;
+      svg += `<text x="504" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">全连接层输出分数</text>`;
       svg += `</svg>`;
 
       document.getElementById('fl-svg').innerHTML = svg;

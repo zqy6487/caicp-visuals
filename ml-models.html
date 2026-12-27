@@ -6,45 +6,6 @@
   <title>机器学习模型示意图合集</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="nav.js" defer></script>
-<style>
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.25rem;
-      padding: 0.375rem 0.75rem;
-      border-radius: 0.5rem;
-      font-size: 0.75rem;
-      font-weight: 500;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--foreground);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn:hover:not(:disabled) { border-color: var(--primary); }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--primary);
-      color: var(--primary-foreground);
-      border-color: var(--primary);
-    }
-    .tab-btn {
-      padding: 0.5rem 0.875rem;
-      border-radius: 0.5rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      white-space: nowrap;
-      border: 1px solid transparent;
-      color: var(--muted-foreground);
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .tab-btn:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
-    .tab-btn.active { color: var(--primary-foreground); background: var(--primary); }
-    svg text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
-  </style>
 </head>
 <body>
   <div id="site-nav" data-active="ml-models"></div>
@@ -75,9 +36,9 @@
             <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--primary)] text-[var(--primary)] shrink-0">有标签</span>
           </div>
           <div id="ov-reg-svg" class="w-full"></div>
-          <div class="flex gap-1.5 pt-1 mt-auto">
-            <button class="btn btn-primary flex-1" id="ov-reg-lin">线性（直线）</button>
-            <button class="btn flex-1" id="ov-reg-poly">多项式（曲线 x², x³）</button>
+          <div class="flex gap-2 pt-1 mt-auto">
+            <button class="btn btn-primary flex-1 whitespace-nowrap" id="ov-reg-lin">线性（直线）</button>
+            <button class="btn flex-1 whitespace-nowrap" id="ov-reg-poly">多项式（曲线）</button>
           </div>
         </div>
 
@@ -91,8 +52,8 @@
             <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--primary)] text-[var(--primary)] shrink-0">有标签</span>
           </div>
           <div id="ov-cls-svg" class="w-full"></div>
-          <div class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5 text-[var(--muted-foreground)] mt-auto">
-            <strong class="text-[var(--foreground)]">高频坑：</strong>用 <code class="font-mono">0</code> 和 <code class="font-mono">1</code> 表示“正常/异常”时，依然是<strong>分类</strong>，不是回归！
+          <div class="text-xs rounded-lg px-3 py-2 text-[var(--muted-foreground)] mt-auto border" style="background:color-mix(in srgb,var(--warning) 8%,var(--background));border-color:color-mix(in srgb,var(--warning) 30%,var(--border));">
+            <strong class="text-[var(--warning)]">高频坑：</strong>用 <code class="font-mono">0</code> 和 <code class="font-mono">1</code> 表示“正常/异常”时，依然是<strong>分类</strong>，不是回归！
           </div>
         </div>
 
@@ -106,18 +67,29 @@
             <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--warning)] text-[var(--warning)] shrink-0">无标签</span>
           </div>
           <div id="ov-clu-svg" class="w-full"></div>
-          <div class="flex items-center gap-2 pt-1 mt-auto">
-            <button class="btn btn-primary flex-1" id="ov-clu-toggle">看分组结果</button>
+          <div class="mt-auto pt-1 space-y-1.5">
+            <button class="btn btn-primary w-full" id="ov-clu-toggle">看分组结果</button>
+            <div id="ov-clu-note" class="text-xs text-[var(--muted-foreground)]">点按钮看看怎么从“无标签灰点”变成 3 组。</div>
           </div>
-          <div id="ov-clu-note" class="text-xs text-[var(--muted-foreground)]">点按钮看看怎么从“无标签灰点”变成 3 组。</div>
         </div>
       </div>
 
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-xs text-[var(--muted-foreground)]">
-        <strong class="text-[var(--foreground)]">一眼判断题目属于哪一类：</strong>
-        目标有答案、答案是<strong>数量/温度/价格</strong> → <strong>回归</strong>；
-        目标有答案、答案是<strong>类别（哪怕编码成 0/1）</strong> → <strong>分类</strong>；
-        目标<strong>根本没给答案标签</strong>，让你找相似人群 → <strong>聚类</strong>（分出来的 0/1/2 号只是代号，必须看组内特征才知道它代表什么人群）。
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="text-xs font-semibold text-[var(--foreground)]">一眼判断题目属于哪一类：</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1">
+            <div class="font-semibold text-[var(--primary)]">回归（连续数值）</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">目标有标准答案，且答案是<strong>数量、温度、价格</strong>等连续数。</p>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1">
+            <div class="font-semibold text-[var(--success)]">分类（离散类别）</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">目标有标准答案，且答案是<strong>类别</strong>（哪怕编码成 0 / 1）。</p>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5 space-y-1">
+            <div class="font-semibold text-[var(--warning)]">聚类（无标签分组）</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed"><strong>没给答案标签</strong>，按相似度抱团；0/1/2 只是代号，需看组内特征命名。</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -127,7 +99,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold">KNN 近邻法：<code class="font-mono">k</code> = 找最近的几个带标签邻居</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">“近朱者赤，近墨者黑”——拖滑块换 <code class="font-mono">k</code>，看 ★ 预测结果怎么跟着变！</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">“近朱者赤，近墨者黑”——拖滑块换 <code class="font-mono">k</code>，看 <strong class="text-[var(--foreground)]">?</strong> 预测结果怎么跟着变！</p>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs">
             <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
@@ -578,7 +550,7 @@
       document.getElementById('svm-svg').innerHTML = svg;
 
       let msg = svmWide
-        ? '黑框圈出的 4 个点正好压在虚线上，叫做<strong>“支持向量”</strong>——就像撑开这条最宽马路的柱子！'
+        ? '实线描边圈出的 4 个点正好压在虚线上，叫做<strong>“支持向量”</strong>——就像撑开这条最宽马路的柱子！'
         : '这条线虽然也能把当前红蓝点分开，但几乎贴着点走，新点稍微晃一点就会判错。';
       if (svmNewPt) {
         const [nx, ny] = svmNewPt;
@@ -835,7 +807,7 @@
         }
       }
       draw(clone);
-      return `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[440px] max-w-[780px] mx-auto block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">${edges}${nodes}</svg>`;
+      return `<svg viewBox="0 0 ${w} ${h}" style="min-width:${Math.min(w, 620)}px" class="w-full max-w-[780px] mx-auto block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">${edges}${nodes}</svg>`;
     }
 
     function renderCurve(curD) {

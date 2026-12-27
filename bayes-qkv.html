@@ -6,40 +6,6 @@
   <title>贝叶斯・Transformer QKV・最小二乘・MLE 示意图</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="nav.js" defer></script>
-<style>
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.25rem;
-      padding: 0.375rem 0.75rem;
-      border-radius: 0.5rem;
-      font-size: 0.75rem;
-      font-weight: 500;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--foreground);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn:hover:not(:disabled) { border-color: var(--primary); }
-    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-    .tab-btn {
-      padding: 0.5rem 0.875rem;
-      border-radius: 0.5rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      white-space: nowrap;
-      border: 1px solid transparent;
-      color: var(--muted-foreground);
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .tab-btn:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
-    .tab-btn.active { color: var(--primary-foreground); background: var(--primary); }
-    svg text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
-  </style>
 </head>
 <body>
   <div id="site-nav" data-active="bayes-qkv"></div>
@@ -88,8 +54,8 @@
             <span class="font-semibold">真有病占比 = <span id="by-post" class="text-base font-mono font-bold text-[var(--primary)]"></span></span>
           </div>
           <div class="w-full h-7 rounded-lg overflow-hidden flex border border-[var(--border)]">
-            <div id="by-bar-tp" class="h-full flex items-center justify-center text-xs font-semibold text-white transition-all" style="background:var(--success)"></div>
-            <div id="by-bar-fp" class="h-full flex items-center justify-center text-xs font-semibold text-white transition-all" style="background:var(--error)"></div>
+            <div id="by-bar-tp" class="h-full flex items-center justify-center text-xs font-semibold transition-all" style="background:var(--success);color:var(--primary-foreground)"></div>
+            <div id="by-bar-fp" class="h-full flex items-center justify-center text-xs font-semibold transition-all" style="background:var(--error);color:var(--primary-foreground)"></div>
           </div>
           <div id="by-msg" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
         </div>
@@ -104,7 +70,7 @@
             <h2 class="text-sm font-semibold">点击句子里任意一个词：看它的 <code class="font-mono">Q</code> 去找谁的 <code class="font-mono">K</code>，再混合 <code class="font-mono">V</code></h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">线条越粗、颜色越深，说明<strong>注意力权重</strong>越高（总和 = 100%）。</p>
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex flex-wrap gap-1.5">
             <button class="btn btn-primary" id="qkv-s1">句子 1：猫坐在垫子上，它睡着了</button>
             <button class="btn" id="qkv-s2">句子 2：狗追着球跑，它滚进草丛</button>
           </div>
@@ -151,11 +117,11 @@
             <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-3">
               <label class="block space-y-1">
                 <div class="flex justify-between"><span>斜率 k（陡不陡）</span><span id="ols-k-v" class="font-mono font-bold"></span></div>
-                <input id="ols-k" type="range" min="0" max="2" step="0.05" value="0.4" class="w-full accent-[var(--primary)]" />
+                <input id="ols-k" type="range" min="0" max="2" step="0.01" value="0.4" class="w-full accent-[var(--primary)]" />
               </label>
               <label class="block space-y-1">
                 <div class="flex justify-between"><span>截距 b（高低）</span><span id="ols-b-v" class="font-mono font-bold"></span></div>
-                <input id="ols-b" type="range" min="0" max="4" step="0.05" value="2.8" class="w-full accent-[var(--primary)]" />
+                <input id="ols-b" type="range" min="0" max="4" step="0.01" value="2.8" class="w-full accent-[var(--primary)]" />
               </label>
             </div>
             <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-1.5">
@@ -176,7 +142,7 @@
             <h2 class="text-sm font-semibold">扔 10 次硬币，拖动你猜的正面概率 <code class="font-mono">p</code>，爬到曲线最高峰！</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">哪个 <code class="font-mono">p</code> 让“眼前这个结果”发生的概率最大，MLE 就选哪个。</p>
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex flex-wrap gap-1.5">
             <button class="btn" data-mle-k="5">5 正 5 反</button>
             <button class="btn btn-primary" data-mle-k="7">7 正 3 反</button>
             <button class="btn" data-mle-k="9">9 正 1 反</button>
@@ -226,10 +192,14 @@
       const post = (tp / totalPos) * 100;
 
       const f1 = n => Number(n.toFixed(1));
-      const box = (x, y, w, h, l1, l2, col) => `
+      const box = (x, y, w, h, l1, l2, col) => {
+        const y1 = h < 42 ? y + 15 : y + 20;
+        const y2 = h < 42 ? y + 30 : y + 38;
+        return `
         <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="color-mix(in srgb,${col} 16%,var(--card))" stroke="${col}" stroke-width="1.6"/>
-        <text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${l1}</text>
-        <text x="${x + w / 2}" y="${y + 38}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${l2}</text>`;
+        <text x="${x + w / 2}" y="${y1}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${l1}</text>
+        <text x="${x + w / 2}" y="${y2}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${l2}</text>`;
+      };
 
       const svg = `<svg viewBox="0 0 580 186" class="w-full max-w-[580px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">
         <line x1="94" y1="82" x2="178" y2="48" stroke="var(--primary)" stroke-width="1.8"/>
@@ -467,9 +437,9 @@
       const yOf = val => T + (1 - val / (peakL * 1.12)) * ph;
 
       let path = '';
-      for (let i = 1; i <= 99; i++) {
+      for (let i = 0; i <= 100; i++) {
         const v = i / 100;
-        path += `${i === 1 ? 'M' : 'L'} ${xOf(v).toFixed(1)} ${yOf(lik(v, mleK)).toFixed(1)} `;
+        path += `${i === 0 ? 'M' : 'L'} ${xOf(v).toFixed(1)} ${yOf(lik(v, mleK)).toFixed(1)} `;
       }
       const px = xOf(p), py = yOf(curL);
       const bx = xOf(peakP), by = yOf(peakL);

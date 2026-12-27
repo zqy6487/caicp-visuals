@@ -6,40 +6,9 @@
   <title>神经网络交互示意图</title>
   <link rel="stylesheet" href="theme.css" />
   <script src="nav.js" defer></script>
-<style>
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.25rem;
-      padding: 0.375rem 0.75rem;
-      border-radius: 0.5rem;
-      font-size: 0.75rem;
-      font-weight: 500;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--foreground);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn:hover:not(:disabled) { border-color: var(--primary); }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-    .tab-btn {
-      padding: 0.5rem 0.875rem;
-      border-radius: 0.5rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      white-space: nowrap;
-      border: 1px solid transparent;
-      color: var(--muted-foreground);
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .tab-btn:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
-    .tab-btn.active { color: var(--primary-foreground); background: var(--primary); }
-    svg text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  <style>
+    #nr-svg svg, #mlp-svg svg, #ti-svg svg { min-width: 420px; height: auto; }
+    #nr-formula { overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -65,13 +34,13 @@
             <h2 class="text-sm font-semibold">一个神经元 = ① 乘权重求和 + 偏置得到 z → ② 过激活函数得到输出</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">权重 <code class="font-mono">w</code> 代表“有多重要”（可正可负）；偏置 <code class="font-mono">b</code> 相当于“门槛/底分”。</p>
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex flex-wrap gap-1.5">
             <button class="btn btn-primary" id="nr-relu">激活：ReLU</button>
             <button class="btn" id="nr-sig">激活：Sigmoid</button>
           </div>
         </div>
 
-        <div id="nr-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <div id="nr-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
           <label class="space-y-1">
@@ -150,7 +119,7 @@
           <button class="btn" data-layer="2">隐藏层 2（复杂特征）</button>
           <button class="btn" data-layer="3">输出层（最终答案）</button>
         </div>
-        <div id="mlp-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <div id="mlp-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
         <p id="mlp-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></p>
       </div>
     </section>
@@ -163,13 +132,13 @@
             <h2 class="text-sm font-semibold">训练（学习改参数） vs 推理（拿学好的直接用）</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">切换模式，点“下一步”看数据往哪边走、权重 <code class="font-mono">w</code> 变不变！</p>
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex flex-wrap gap-1.5">
             <button class="btn btn-primary" id="ti-mode-train">训练模式（会改 w, b）</button>
             <button class="btn" id="ti-mode-infer">推理模式（锁死 w, b）</button>
           </div>
         </div>
 
-        <div id="ti-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <div id="ti-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2">
@@ -231,37 +200,37 @@
 
       const actLabel = nrAct === 'relu' ? 'ReLU' : 'Sigmoid';
       const svg = `
-        <svg viewBox="0 0 600 185" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">
+        <svg viewBox="0 0 600 192" class="w-full max-w-[680px] block mx-auto">
           <defs>
             <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/>
             </marker>
           </defs>
           <!-- Inputs -->
-          <circle cx="62" cy="52" r="24" fill="color-mix(in srgb,var(--primary) 16%,var(--card))" stroke="var(--primary)" stroke-width="2"/>
-          <text x="62" y="49" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">x₁</text>
-          <text x="62" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">${x1}</text>
+          <circle cx="62" cy="50" r="24" fill="color-mix(in srgb,var(--primary) 16%,var(--card))" stroke="var(--primary)" stroke-width="2"/>
+          <text x="62" y="47" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">x₁</text>
+          <text x="62" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">${x1}</text>
 
-          <circle cx="62" cy="132" r="24" fill="color-mix(in srgb,var(--primary) 16%,var(--card))" stroke="var(--primary)" stroke-width="2"/>
-          <text x="62" y="129" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">x₂</text>
-          <text x="62" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">${x2}</text>
+          <circle cx="62" cy="134" r="24" fill="color-mix(in srgb,var(--primary) 16%,var(--card))" stroke="var(--primary)" stroke-width="2"/>
+          <text x="62" y="131" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">x₂</text>
+          <text x="62" y="147" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">${x2}</text>
 
           <!-- Weighted arrows -->
-          <line x1="86" y1="56" x2="213" y2="85" stroke="var(--warning)" stroke-width="2.2" marker-end="url(#arr)"/>
-          <rect x="115" y="42" width="60" height="22" rx="5" fill="var(--card)" stroke="var(--warning)" stroke-width="1.2"/>
-          <text x="145" y="57" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">×w₁=${w1}</text>
+          <line x1="86" y1="54" x2="213" y2="85" stroke="var(--warning)" stroke-width="2.2" marker-end="url(#arr)"/>
+          <rect x="110" y="55" width="74" height="22" rx="11" fill="var(--card)" stroke="var(--warning)" stroke-width="1.3"/>
+          <text x="147" y="70" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">×w₁=${w1}</text>
 
-          <line x1="86" y1="128" x2="213" y2="99" stroke="var(--warning)" stroke-width="2.2" marker-end="url(#arr)"/>
-          <rect x="115" y="120" width="60" height="22" rx="5" fill="var(--card)" stroke="var(--warning)" stroke-width="1.2"/>
-          <text x="145" y="135" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">×w₂=${w2}</text>
+          <line x1="86" y1="130" x2="213" y2="99" stroke="var(--warning)" stroke-width="2.2" marker-end="url(#arr)"/>
+          <rect x="110" y="107" width="74" height="22" rx="11" fill="var(--card)" stroke="var(--warning)" stroke-width="1.3"/>
+          <text x="147" y="122" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">×w₂=${w2}</text>
 
           <!-- Bias input -->
-          <rect x="208" y="142" width="84" height="26" rx="6" fill="color-mix(in srgb,var(--success) 14%,var(--card))" stroke="var(--success)" stroke-width="1.5"/>
-          <text x="250" y="159" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">+ 偏置 b = ${b}</text>
-          <line x1="250" y1="142" x2="250" y2="128" stroke="var(--success)" stroke-width="1.8" marker-end="url(#arr)"/>
+          <rect x="196" y="146" width="108" height="26" rx="8" fill="color-mix(in srgb,var(--success) 14%,var(--card))" stroke="var(--success)" stroke-width="1.5"/>
+          <text x="250" y="163" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">+ 偏置 b = ${b}</text>
+          <line x1="250" y1="146" x2="250" y2="128" stroke="var(--success)" stroke-width="1.8" marker-end="url(#arr)"/>
 
           <!-- Sum node -->
-          <circle cx="250" cy="92" r="34" fill="var(--card)" stroke="var(--foreground)" stroke-width="2"/>
+          <circle cx="250" cy="92" r="34" fill="var(--card)" stroke="color-mix(in srgb, var(--foreground) 55%, transparent)" stroke-width="2"/>
           <text x="250" y="87" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted-foreground)">求和得 z</text>
           <text x="250" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="var(--foreground)">${f2(z)}</text>
 
@@ -374,7 +343,7 @@
         labels += `<text x="${lay.x}" y="218" text-anchor="middle" font-size="12" font-weight="${act ? 700 : 600}" fill="${act ? 'var(--foreground)' : 'var(--muted-foreground)'}">${lay.title}</text>`;
         labels += `<text x="${lay.x}" y="234" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${lay.sub}</text>`;
       });
-      document.getElementById('mlp-svg').innerHTML = `<svg viewBox="0 0 600 246" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">${edges}${nodes}${labels}</svg>`;
+      document.getElementById('mlp-svg').innerHTML = `<svg viewBox="0 0 600 246" class="w-full max-w-[680px] block mx-auto">${edges}${nodes}${labels}</svg>`;
       document.getElementById('mlp-msg').innerHTML = mlpLayers[curLayer].msg;
       document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('btn-primary', Number(b.dataset.layer) === curLayer));
     }
@@ -386,7 +355,7 @@
       { active: 0, w: 'w = 0.2（初始乱猜）', loss: '—', title: '① 前向计算预测', msg: '训练样本顺着箭头<strong>从左到右</strong>穿过网络，用目前的权重算出一个预测值（一开始往往猜得很离谱）。' },
       { active: 1, w: 'w = 0.2（未改）', loss: 'loss = 0.82（很大！）', title: '② 计算损失', msg: '把预测值和<strong>正确答案</strong>对比，算出“差多少”，这就是<strong>损失（Loss）</strong>。' },
       { active: 2, w: '准备调整方向', loss: 'loss = 0.82', title: '③ 反向传播梯度', msg: '误差顺着虚线<strong>从右往左</strong>倒传回来，算出每个权重该往大调还是往小调（这就是<strong>梯度</strong>）。' },
-      { active: 3, w: 'w: 0.2 → 0.6（变准了！）', loss: '下一轮降到 0.35', title: '④ 更新权重和偏置', msg: '按照梯度修改所有 <strong>w 和 b</strong>！然后拿下一批数据继续重复 ①→②→③→④，越学越准。' }
+      { active: 3, w: 'w: 0.2 → 0.6（沿负梯度方向调整）', loss: '下一轮可能降到 0.35', title: '④ 更新权重和偏置', msg: '沿着<strong>梯度的反方向</strong>（w ← w − 学习率 × 梯度）小步修改所有 <strong>w 和 b</strong>，让损失变小！然后拿下一批数据继续重复 ①→②→③→④，越学越准。' }
     ];
     const tiInferSteps = [
       { active: 0, w: '🔒 w = 1.4（已冻结）', loss: '无需计算', title: '① 输入新样本', msg: '模型已经训练完毕，权重 <strong>w 和偏置 b 全部锁死不再改变</strong>。新照片/新数据从左侧进入。' },
@@ -397,7 +366,7 @@
     function renderTi() {
       const steps = tiMode === 'train' ? tiTrainSteps : tiInferSteps;
       const s = steps[tiIdx];
-      let svg = `<svg viewBox="0 0 600 ${tiMode === 'train' ? 190 : 120}" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">
+      let svg = `<svg viewBox="0 0 600 ${tiMode === 'train' ? 190 : 120}" class="w-full max-w-[680px] block mx-auto">
         <defs>
           <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/>
