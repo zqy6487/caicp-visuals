@@ -1,11 +1,11 @@
 (function () {
   var pages = [
-    { id: 'algorithms', label: '算法与图', href: 'algorithms.html' },
+    { id: 'algorithms', label: '算法与搜索', href: 'algorithms.html' },
     { id: 'ml-models', label: '机器学习', href: 'ml-models.html' },
     { id: 'eval-metrics', label: '评估指标', href: 'eval-metrics.html' },
     { id: 'neural-net', label: '神经网络', href: 'neural-net.html' },
-    { id: 'cnn', label: 'CNN 卷积', href: 'cnn.html' },
-    { id: 'bayes-qkv', label: '贝叶斯/QKV', href: 'bayes-qkv.html' }
+    { id: 'cnn', label: 'CNN', href: 'cnn.html' },
+    { id: 'bayes-qkv', label: '概率与 QKV', href: 'bayes-qkv.html' }
   ];
 
   function getSavedTheme() {
