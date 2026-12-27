@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAICP 交互式可视化学习站</title>
+  <meta name="description" content="零基础友好的 AI 与算法交互式图解合集：排序、DFS/BFS、贪心、机器学习模型、混淆矩阵、神经网络、CNN、贝叶斯与 Transformer QKV。" />
+  <link rel="stylesheet" href="theme.css" />
+  <script src="nav.js" defer></script>
+</head>
+<body>
+  <div id="site-nav" data-active="home"></div>
+
+  <main class="max-w-5xl mx-auto px-4 py-5 space-y-6">
+    <section class="hero-card space-y-2.5">
+      <div class="inline-flex items-center gap-2 text-xs font-semibold text-[var(--primary)]">
+        <span class="tag" style="color:var(--primary);border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--card));">CAICP 备考图解</span>
+        <span>纯静态・零外部依赖・手机电脑均可打开</span>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight">AI 与算法交互式示意图合集</h1>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        把考试里最容易看晕的概念做成<strong>可点“上一步/下一步”、可拖滑块、可亲手试错</strong>的小页面。点下面任意一张卡片开始学习！
+      </p>
+    </section>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a class="module-card" href="algorithms.html">
+        <div class="flex items-center gap-2.5">
+          <span class="module-badge" style="background:color-mix(in srgb,var(--primary) 16%,var(--card));color:var(--primary);">1</span>
+          <h2 class="text-base font-semibold">算法与图搜索</h2>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          冒泡 vs 选择、插入 vs 快速排序递归树、多条件排序、DFS/BFS 双难度图对比（6 点入门 &amp; 10 点含环进阶），以及贪心猜数滑块和活动时间轴。
+        </p>
+        <div class="flex flex-wrap gap-1.5 mt-auto">
+          <span class="tag">排序</span>
+          <span class="tag">DFS / BFS</span>
+          <span class="tag">贪心</span>
+        </div>
+      </a>
+
+      <a class="module-card" href="ml-models.html">
+        <div class="flex items-center gap-2.5">
+          <span class="module-badge" style="background:color-mix(in srgb,var(--success) 16%,var(--card));color:var(--success);">2</span>
+          <h2 class="text-base font-semibold">机器学习核心模型</h2>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          一眼区分回归/分类/聚类，拖动 KNN 的 k 看票数翻转，逐步演示 K-means 迭代，对比 SVM 最大间隔，还有真实 Gini 切分的决策树过拟合实验。
+        </p>
+        <div class="flex flex-wrap gap-1.5 mt-auto">
+          <span class="tag">KNN / K-means</span>
+          <span class="tag">SVM</span>
+          <span class="tag">决策树过拟合</span>
+        </div>
+      </a>
+
+      <a class="module-card" href="eval-metrics.html">
+        <div class="flex items-center gap-2.5">
+          <span class="module-badge" style="background:color-mix(in srgb,var(--warning) 18%,var(--card));color:var(--warning);">3</span>
+          <h2 class="text-base font-semibold">模型评估指标</h2>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          点准确率、精确率、召回率自动高亮混淆矩阵的分子与分母（含 98% 准确率虚高陷阱），并用滑块直观感受 MSE 如何放大离谱大误差。
+        </p>
+        <div class="flex flex-wrap gap-1.5 mt-auto">
+          <span class="tag">混淆矩阵</span>
+          <span class="tag">精确率/召回率</span>
+          <span class="tag">MAE / MSE</span>
+        </div>
+      </a>
+
+      <a class="module-card" href="neural-net.html">
+        <div class="flex items-center gap-2.5">
+          <span class="module-badge" style="background:color-mix(in srgb,var(--error) 16%,var(--card));color:var(--error);">4</span>
+          <h2 class="text-base font-semibold">神经网络基础</h2>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          亲手拖动单神经元的权重与偏置实时算 z 和输出，联动对比 ReLU 与 Sigmoid 曲线，看 MLP 逐层提取特征，分步对比训练 vs 推理。
+        </p>
+        <div class="flex flex-wrap gap-1.5 mt-auto">
+          <span class="tag">神经元</span>
+          <span class="tag">ReLU / Sigmoid</span>
+          <span class="tag">反向传播</span>
+        </div>
+      </a>
+
+      <a class="module-card" href="cnn.html">
+        <div class="flex items-center gap-2.5">
+          <span class="module-badge" style="background:color-mix(in srgb,var(--primary) 16%,var(--card));color:var(--primary);">5</span>
+          <h2 class="text-base font-semibold">卷积神经网络 CNN</h2>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          3×3 卷积核滑动逐步算，直观版“挪小框逐行列表”输出尺寸计算器（告别看晕公式），最大/平均池化对比，以及展平长度交互演示。
+        </p>
+        <div class="flex flex-wrap gap-1.5 mt-auto">
+          <span class="tag">卷积核</span>
+          <span class="tag">输出尺寸</span>
+          <span class="tag">池化 / 展平</span>
+        </div>
+      </a>
+
+      <a class="module-card" href="bayes-qkv.html">
+        <div class="flex items-center gap-2.5">
+          <span class="module-badge" style="background:color-mix(in srgb,var(--success) 16%,var(--card));color:var(--success);">6</span>
+          <h2 class="text-base font-semibold">贝叶斯与 Transformer QKV</h2>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          用 1000 人树状分流讲透贝叶斯先验，双句对比点击看 Q 找 K 混 V 的注意力连线，亲手缩小最小二乘误差小正方形，并拖动寻找 MLE 最高峰。
+        </p>
+        <div class="flex flex-wrap gap-1.5 mt-auto">
+          <span class="tag">贝叶斯</span>
+          <span class="tag">Q / K / V</span>
+          <span class="tag">最小二乘 / MLE</span>
+        </div>
+      </a>
+    </section>
+
+    <footer class="border-t border-[var(--card-border)] pt-4 pb-6 text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+      <span>共 6 大模块・24 个交互标签页（无广告・无外部脚本依赖）</span>
+      <span>右上角可切换浅色 / 深色模式</span>
+    </footer>
+  </main>
+</body>
+</html>
