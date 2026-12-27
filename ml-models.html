@@ -12,7 +12,7 @@
   <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
     <header class="space-y-1">
       <h1 class="text-lg font-semibold tracking-tight">机器学习核心模型</h1>
-      <p class="text-xs text-[var(--muted-foreground)]">先看懂“模型要回答什么问题”，再拖动滑块或点按钮亲手试一试。</p>
+      <p class="text-xs text-[var(--muted-foreground)]">先明确“模型要回答什么问题”，再通过滑块和按钮交互观察核心机制。</p>
     </header>
 
     <nav class="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)]">
@@ -36,6 +36,7 @@
             <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--primary)] text-[var(--primary)] shrink-0">有标签</span>
           </div>
           <div id="ov-reg-svg" class="w-full"></div>
+          <p class="fig-caption"><strong>图 1｜回归拟合对比</strong> 比较直线（线性）与曲线（多项式）对连续数值趋势的拟合效果。</p>
           <div class="flex gap-2 pt-1 mt-auto">
             <button class="btn btn-primary flex-1 whitespace-nowrap" id="ov-reg-lin">线性（直线）</button>
             <button class="btn flex-1 whitespace-nowrap" id="ov-reg-poly">多项式（曲线）</button>
@@ -52,6 +53,7 @@
             <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--primary)] text-[var(--primary)] shrink-0">有标签</span>
           </div>
           <div id="ov-cls-svg" class="w-full"></div>
+          <p class="fig-caption"><strong>图 2｜二分类决策边界</strong> 虚线划出类别分界；标签虽编码为 0 和 1，本质仍是离散分类。</p>
           <div class="text-xs rounded-lg px-3 py-2 text-[var(--muted-foreground)] mt-auto border" style="background:color-mix(in srgb,var(--warning) 8%,var(--background));border-color:color-mix(in srgb,var(--warning) 30%,var(--border));">
             <strong class="text-[var(--warning)]">高频坑：</strong>用 <code class="font-mono">0</code> 和 <code class="font-mono">1</code> 表示“正常/异常”时，依然是<strong>分类</strong>，不是回归！
           </div>
@@ -61,12 +63,13 @@
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 flex flex-col">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="text-sm font-semibold">聚类（没标签，自己抱团）</h2>
+              <h2 class="text-sm font-semibold">聚类（无标签，自动分组）</h2>
               <p class="text-xs text-[var(--muted-foreground)] mt-0.5">例：按消费习惯把顾客自动分成几群</p>
             </div>
             <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--warning)] text-[var(--warning)] shrink-0">无标签</span>
           </div>
           <div id="ov-clu-svg" class="w-full"></div>
+          <p class="fig-caption"><strong>图 3｜无监督聚类分组</strong> 点击按钮对比“无标签灰点”与按相似度自动划分的 3 个簇。</p>
           <div class="mt-auto pt-1 space-y-1.5">
             <button class="btn btn-primary w-full" id="ov-clu-toggle">看分组结果</button>
             <div id="ov-clu-note" class="text-xs text-[var(--muted-foreground)]">点按钮看看怎么从“无标签灰点”变成 3 组。</div>
@@ -99,7 +102,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold">KNN 近邻法：<code class="font-mono">k</code> = 找最近的几个带标签邻居</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">“近朱者赤，近墨者黑”——拖滑块换 <code class="font-mono">k</code>，看 <strong class="text-[var(--foreground)]">?</strong> 预测结果怎么跟着变！</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">拖动滑块调整 <code class="font-mono">k</code>，观察待测点 <strong class="text-[var(--foreground)]">?</strong> 的预测结果如何随邻居数变化。</p>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs">
             <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
@@ -114,7 +117,10 @@
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
-          <div id="knn-svg" class="md:col-span-3 w-full overflow-x-auto flex justify-center"></div>
+          <div class="md:col-span-3 space-y-1.5">
+            <div id="knn-svg" class="w-full overflow-x-auto flex justify-center"></div>
+            <p class="fig-caption"><strong>图 4｜KNN 近邻查询范围</strong> 虚线圆圈出距待测点（?）最近的 k 个样本；拖动滑块可观察预测结果随 k 变化。</p>
+          </div>
           <div class="md:col-span-2 space-y-3 text-xs">
             <div id="knn-result" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 leading-relaxed"></div>
             <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-2">
@@ -145,11 +151,12 @@
         <div class="flex items-start justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold">K-means 聚类：<code class="font-mono">k</code> = 分成几组（这里 k = 3）</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">反复做两件事：<strong>① 每个点投奔最近的中心 ★</strong> → <strong>② 每个 ★ 挪到本组平均值</strong></p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">交替执行两步：<strong>① 将每个点分配给最近的质心 ★</strong> → <strong>② 将每个 ★ 更新为本组均值</strong></p>
           </div>
           <span id="km-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
         </div>
         <div id="km-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <p class="fig-caption"><strong>图 5｜K-means 迭代过程</strong> 点击“下一步”观察样本归属与质心（★）交替更新，直至质心不再移动。</p>
         <p id="km-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
         <div class="flex flex-wrap items-center gap-2">
           <button class="btn" id="km-prev">上一步</button>
@@ -179,7 +186,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold">支持向量机 SVM：找一条“留白最宽”的分界线</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">两条线都能分开红蓝点，SVM 挑<strong>离最近样本最远、最稳妥</strong>的那一条！</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">两条线都能分开红蓝点，SVM 选择<strong>距最近样本最远（间隔最大）</strong>的一条。</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button class="btn" id="svm-narrow">普通窄边界（贴太近）</button>
@@ -188,6 +195,7 @@
           </div>
         </div>
         <div id="svm-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <p class="fig-caption"><strong>图 6｜SVM 最大间隔超平面</strong> 对比窄边界与最宽间隔；实线描边的 4 个点即撑开间隔的“支持向量”。</p>
         <p id="svm-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
         <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5">
           <div class="font-semibold text-[var(--foreground)]">考点速记：惩罚系数 <code class="font-mono">C</code> 与核函数（Kernel）</div>
@@ -206,7 +214,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold">① 决策树怎么预测：从根节点一问一答走到叶节点</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">点下面 3 个条件，看高亮路径怎么决定“今天去不去公园玩”</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">切换下方 3 个条件，观察高亮路径如何得出最终决策。</p>
           </div>
           <div class="flex flex-wrap gap-2 text-xs">
             <button class="btn btn-primary" id="dt-rain">下雨吗：没下</button>
@@ -215,7 +223,10 @@
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
-          <div id="dt-svg" class="md:col-span-3 w-full overflow-x-auto flex justify-center"></div>
+          <div class="md:col-span-3 space-y-1.5">
+            <div id="dt-svg" class="w-full overflow-x-auto flex justify-center"></div>
+            <p class="fig-caption"><strong>图 7｜决策树预测路径</strong> 切换顶部条件，高亮路径展示样本如何从根节点逐层判断至叶节点。</p>
+          </div>
           <p id="dt-msg" class="md:col-span-2 text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-3"></p>
         </div>
       </div>
@@ -248,6 +259,7 @@
               <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rotate-45 border border-[var(--foreground)]" style="background:var(--card)"></span>测试新点(12个)</span>
               <span class="inline-flex items-center gap-1"><span class="font-bold" style="color:var(--warning)">×</span>被误判的新点</span>
             </div>
+            <p class="fig-caption"><strong>图 8｜决策树二维切分区域</strong> 虚线表示特征切分阈值，橙色 × 标出被误判的测试集新点。</p>
           </div>
 
           <!-- Right: Metrics + Accuracy curve + Explanation -->
@@ -270,6 +282,7 @@
             <div class="space-y-1">
               <div class="text-xs font-medium text-[var(--foreground)]">深度 vs 准确率（过拟合经典“剪刀差”）</div>
               <div id="dt-curve-svg" class="w-full overflow-x-auto"></div>
+              <p class="fig-caption"><strong>图 9｜深度与准确率曲线</strong> 深度超过 2 后训练准确率升至 100% 而测试集骤降，呈现典型过拟合“剪刀差”。</p>
             </div>
 
             <p id="dt-depth-msg" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5 leading-relaxed"></p>
@@ -279,10 +292,11 @@
         <!-- Bottom: Real fitted decision tree diagram -->
         <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-medium text-[var(--foreground)]">对应的真实树结构（越深分支越多，橙框 = 只装了 1 个点的“死记硬背叶”）</span>
+            <span class="font-medium text-[var(--foreground)]">对应的真实树结构（橙框表示仅含 1 个样本的单点叶，典型过拟合特征）</span>
             <span class="text-[var(--muted-foreground)]">左分支 = 满足条件（&lt;）｜ 右分支 = 不满足（≥）</span>
           </div>
           <div id="dt-struct-svg" class="w-full overflow-x-auto"></div>
+          <p class="fig-caption"><strong>图 10｜拟合后的决策树结构</strong> 随深度增加分支变碎；橙框表示仅含 1 个样本的“死记硬背”叶节点。</p>
         </div>
         <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5">
           <div class="font-semibold text-[var(--foreground)]">考点速记：常见划分指标与剪枝防过拟合</div>
@@ -934,6 +948,43 @@
     });
     document.getElementById('dt-toggle-test').addEventListener('click', () => { showTestPts = !showTestPts; renderDtDepth(); });
     renderDtDepth();
+
+    // ---------- Chapter self-check quiz ----------
+    window.CAICP_QUIZ = [
+      {
+        q: '在设备故障预测任务中，使用 0 表示“正常”、1 表示“异常”，该任务属于以下哪类问题？',
+        options: [
+          '回归问题，因为输出是数值 0 和 1',
+          '分类问题，因为 0 和 1 仅代表离散类别标签',
+          '聚类问题，因为需要把设备分为两组',
+          '降维问题，因为将多种状态压缩到了 0 和 1'
+        ],
+        answer: 1,
+        explain: '判断回归还是分类取决于预测目标的本质：温度、价格、用电量等连续数值属于回归；“正常/异常”是有限且离散的类别，即使编码为 0 和 1 依然属于有监督的分类问题。聚类则没有预先给定的标签。'
+      },
+      {
+        q: '使用 KNN 算法进行分类时，如果选择的近邻数 k 过小（例如 k = 1），通常会产生什么影响？',
+        options: [
+          '模型过于简单，容易受远处样本影响而欠拟合',
+          '模型对局部噪声和异常点过于敏感，容易过拟合',
+          '样本特征量纲差异会自动消除，无需再做归一化',
+          '二分类场景下会频繁出现两类票数相等的平票现象'
+        ],
+        answer: 1,
+        explain: 'k 越小时，决策只依赖极少数最近邻样本，分类边界会变得很复杂，局部噪声或异常点就可能直接改变预测结果，从而导致过拟合；k 越大则边界越平滑，容易欠拟合。k = 1 只看 1 个邻居，不会出现平票，也无法消除特征量纲差异（KNN 计算距离前仍需归一化或标准化）。'
+      },
+      {
+        q: '某 CART 决策树（基于 Gini 系数划分）不断加深树深度后，训练集准确率达到 100%，但测试集准确率从 92% 降至 68%。这是什么现象？最合理的处理方式是？',
+        options: [
+          '欠拟合；应继续增大树深度或取消叶节点最小样本限制',
+          '过拟合；若换用 SVM，应将惩罚参数 C 调到极大',
+          '过拟合；应对决策树限制深度或进行剪枝（预剪枝/后剪枝）',
+          '欠拟合；应将划分指标由基尼系数改为聚类质心更新'
+        ],
+        answer: 2,
+        explain: '训练集准确率达 100% 而测试集显著下降，是典型的过拟合现象（记住了噪声与偶然规律）。控制决策树过拟合的直接措施是限制最大深度或进行剪枝（预剪枝 / 后剪枝）。若改用 SVM，惩罚参数 C 越大越不容忍误分、间隔越窄，反而越容易过拟合，应适当减小 C 而非调大。'
+      }
+    ];
   </script>
 </body>
 </html>

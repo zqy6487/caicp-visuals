@@ -50,7 +50,7 @@
     <!-- Header -->
     <header class="space-y-1">
       <h1 class="text-lg font-semibold tracking-tight">算法与图搜索</h1>
-      <p class="text-xs text-[var(--muted-foreground)]">点击下方标签切换知识点，用“上一步 / 下一步”跟着看每一步怎么变。</p>
+      <p class="text-xs text-[var(--muted-foreground)]">点击标签切换知识点，使用“上一步 / 下一步”逐步观察每一步的状态变化。</p>
     </header>
 
     <!-- Tab Bar -->
@@ -70,11 +70,12 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 class="text-sm font-semibold">冒泡排序（升序）</h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">相邻两两比较，大的像气泡一样往右冒到末尾</p>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">相邻两两比较，每轮将较大值逐次右移至末尾</p>
             </div>
             <span id="bubble-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
           </div>
           <div id="bubble-viz" class="py-2 min-h-[156px] flex flex-col justify-end"></div>
+          <p class="fig-caption"><strong>图 1｜冒泡排序过程</strong> 相邻元素两两比较并交换，每轮将当前最大值推向右侧已排好区（绿色）。</p>
           <p id="bubble-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2 min-h-[44px]"></p>
           <div class="flex flex-wrap items-center gap-2 pt-1 mt-auto">
             <button class="btn" id="bubble-prev">上一步</button>
@@ -93,11 +94,12 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 class="text-sm font-semibold">选择排序（升序）</h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">每轮从右边没排好的里面挑出最小的，换到最前面</p>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">每轮从右侧未排序部分选出最小值，交换到当前位置</p>
             </div>
             <span id="select-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
           </div>
           <div id="select-viz" class="py-2 min-h-[156px] flex flex-col justify-end"></div>
+          <p class="fig-caption"><strong>图 2｜选择排序过程</strong> 每轮在未排好区间内定位最小值（黄色），将其交换至左侧已排好区末尾。</p>
           <p id="select-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2 min-h-[44px]"></p>
           <div class="flex flex-wrap items-center gap-2 pt-1 mt-auto">
             <button class="btn" id="select-prev">上一步</button>
@@ -125,12 +127,13 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">插入排序（像摸扑克牌理牌）</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">左边竖线前已经排好序，每次把新牌插到左边合适的位置</p>
+            <h2 class="text-sm font-semibold">插入排序（类比扑克理牌）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">竖线左侧已有序，每次将新元素插入左侧合适位置</p>
           </div>
           <span id="insert-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
         </div>
         <div id="insert-viz" class="py-3 overflow-x-auto"></div>
+        <p class="fig-caption"><strong>图 3｜插入排序过程</strong> 竖线左侧始终保持有序，每次取出右侧新元素并插入左侧合适位置。</p>
         <p id="insert-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
         <div class="flex flex-wrap items-center gap-2">
           <button class="btn" id="insert-prev">上一步</button>
@@ -148,12 +151,13 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">快速排序（选基准 → 按大小分区 → 各自再排）</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">这里每次都选当前这一段的<strong>第 1 个数</strong>当基准</p>
+            <h2 class="text-sm font-semibold">快速排序（选基准 → 分区 → 递归排序）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">本例每次选取当前子区间的<strong>第 1 个数</strong>作为基准</p>
           </div>
           <span id="quick-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
         </div>
         <div id="quick-viz" class="w-full overflow-x-auto"></div>
+        <p class="fig-caption"><strong>图 4｜快速排序递归分区树</strong> 每层选首元素为基准（pivot），按大小划分左右子区间直至每个数位置固定。</p>
         <p id="quick-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
         <div class="flex flex-wrap items-center gap-2">
           <button class="btn" id="quick-prev">上一步</button>
@@ -226,7 +230,7 @@
         <div class="flex items-start justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold">多条件排序：键 <code class="font-mono">(-score, name)</code></h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Python 排序默认<strong>从小到大</strong>；给分数加负号，就能让高分排到前面！</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Python 排序默认<strong>升序</strong>；对分数取负即可让高分排在前面。</p>
           </div>
           <span id="multi-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
         </div>
@@ -245,6 +249,7 @@
         </div>
 
         <div id="multi-viz" class="space-y-2 py-1"></div>
+        <p class="fig-caption"><strong>图 5｜多条件排序键对比</strong> 按键 <code>(-score, name)</code> 升序排列：先比负分实现降序，同分再按姓名字母升序。</p>
         <p id="multi-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
         <div class="flex flex-wrap items-center gap-2">
           <button class="btn" id="multi-prev">上一步</button>
@@ -269,12 +274,13 @@
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="text-sm font-semibold">深度优先 DFS（一条路走到底，撞墙退回）</h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">邻居按字母顺序选；用<strong>栈 / 递归</strong>记住走过的分叉路</p>
+              <h2 class="text-sm font-semibold">深度优先 DFS（沿路深入，遇阻回溯）</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">邻接点按字母顺序选择；用<strong>栈 / 递归</strong>记录分叉路径</p>
             </div>
             <span id="dfs-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
           </div>
           <div id="dfs-viz" class="w-full overflow-x-auto flex justify-center"></div>
+          <p class="fig-caption"><strong>图 6｜深度优先搜索（DFS）</strong> 借助栈沿单一路径深入到底，遇到死胡同或已访问节点再回溯。</p>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-2">
               <div class="text-[var(--muted-foreground)] mb-1">当前路径（栈）</div>
@@ -297,12 +303,13 @@
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="text-sm font-semibold">广度优先 BFS（像水波一样一层层扩散）</h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">首次发现就标记并入队；用<strong>队列</strong>保证先到的先扩展</p>
+              <h2 class="text-sm font-semibold">广度优先 BFS（按层向外扩散）</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">首次发现即标记并入队；用<strong>队列</strong>保证先进先出</p>
             </div>
             <span id="bfs-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
           </div>
           <div id="bfs-viz" class="w-full overflow-x-auto flex justify-center"></div>
+          <p class="fig-caption"><strong>图 7｜广度优先搜索（BFS）</strong> 借助队列按层扩散，入队即标记避免重复，保证首次到达边数最少。</p>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-2">
               <div class="text-[var(--muted-foreground)] mb-1">队列（左出右进）</div>
@@ -358,8 +365,8 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">贪心例子 1：猜 1~16 里的数字（拖动滑块对比）</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">“猜错时，最坏还剩多少个数字？”——猜在<strong>正中间</strong>，最坏剩下的最少！</p>
+            <h2 class="text-sm font-semibold">贪心示例 1：猜 1~16 中的数字（拖动滑块对比）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">猜错时最坏还剩多少候选数？选在<strong>正中间</strong>可使最坏剩余最少。</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <label for="guess-slider" class="text-[var(--muted-foreground)]">我猜：</label>
@@ -368,6 +375,7 @@
           </div>
         </div>
         <div id="guess-viz" class="w-full overflow-x-auto"></div>
+        <p class="fig-caption"><strong>图 8｜二分猜数最坏剩余对比</strong> 拖动滑块观察猜错后的左右区间规模，选在中点（8 或 9）时最坏剩余最少。</p>
         <div id="guess-summary" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></div>
       </div>
 
@@ -375,12 +383,13 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">贪心例子 2：选最多个互不冲突的活动（按“结束时间”排序）</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">每次优先选<strong>最早结束</strong>、且和上一个不冲突的活动，把时间尽量留给后面</p>
+            <h2 class="text-sm font-semibold">贪心示例 2：最大不重叠活动选择（按结束时间排序）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">每次优先选择<strong>最早结束</strong>且不冲突的活动，为后续保留最多时间</p>
           </div>
           <span id="act-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
         </div>
         <div id="act-viz" class="w-full overflow-x-auto"></div>
+        <p class="fig-caption"><strong>图 9｜活动选择时间轴</strong> 按结束时间升序遍历，依次选出最早结束且与上一活动不冲突的区间。</p>
         <p id="act-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
         <div class="flex flex-wrap items-center gap-2">
           <button class="btn" id="act-prev">上一步</button>
@@ -946,6 +955,42 @@
       document.getElementById('act-viz').innerHTML = svg;
       document.getElementById('act-msg').textContent = s.msg;
     });
+
+    window.CAICP_QUIZ = [
+      {
+        q: '关于常见排序算法的稳定性与时间复杂度，下列说法正确的是哪一项？',
+        options: [
+          '快速排序平均与最坏时间复杂度均为 O(n log n)，且属于稳定排序',
+          '冒泡排序和插入排序都是稳定排序，且快速排序在最坏情况下会退化为 O(n²)',
+          '选择排序是稳定排序，因此适合直接用于分步多条件排序',
+          '插入排序的平均时间复杂度为 O(n log n)，空间复杂度为 O(1)'
+        ],
+        answer: 1,
+        explain: '冒泡排序与插入排序不会改变相等元素的相对顺序，属于稳定排序，适合分步多条件排序；快速排序平均时间复杂度为 O(n log n)，但当基准划分极度不平衡时（如数组已有序且总选首元素作基准），最坏时间复杂度会退化为 O(n²)，且本身不稳定。'
+      },
+      {
+        q: '在一张无权图中从起点 A 出发寻找到达终点 J 的最少边数路径，通常应选择哪种遍历方式及数据结构？',
+        options: [
+          'DFS 配合队列，因为沿单条路径深入可以最快到达终点',
+          'DFS 配合栈，因为每次回溯都会自动缩短当前路径长度',
+          'BFS 配合栈，因为栈能保证先发现的节点先被扩展',
+          'BFS 配合队列，因为按层由近及远扩展可保证首次到达时边数最少'
+        ],
+        answer: 3,
+        explain: '广度优先搜索（BFS）使用先进先出的队列，按距离起点 0 步、1 步、2 步……逐层向外扩展，因此在无权图中首次发现终点时经过的边数一定最少；同时应在节点首次入队时就标记已访问，避免同一节点重复入队。'
+      },
+      {
+        q: '对于活动集合 A[1,3]、C[2,4]、B[0,6]、D[5,7]、E[5,9]、F[8,10]，若将目标从“活动个数最多”改为“互不冲突活动的总时长最长”，继续采用“每次选最早结束”的贪心策略会怎样？',
+        options: [
+          '仍能得到全局最优解，选出 B 与 F，总时长为 8',
+          '会选出 A、D、F（总时长 6），不如 B、F（总时长 8），说明该贪心策略不再保证全局最优',
+          '会选出 C 与 E（总时长 6），与全局最优解相同',
+          '贪心算法在任何优化目标下都能得到全局最优解，只需按结束时间排序即可'
+        ],
+        answer: 1,
+        explain: '贪心算法每步只选当前局部最优，并不总能得到全局最优。目标为“活动个数最多”时，“最早结束”能选出 A、D、F 共 3 个活动（最优）；但目标改为“总时长最长”时，A、D、F 总时长仅 2+2+2 = 6，输给了互不冲突的 B、F（6+2 = 8），因此换目标时必须重新验证贪心策略是否适用。'
+      }
+    ];
   </script>
 </body>
 </html>

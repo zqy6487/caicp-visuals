@@ -20,7 +20,7 @@
     </header>
 
     <nav class="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)]">
-      <button class="tab-btn active" data-tab="neuron">1. 单个神经元怎么算</button>
+      <button class="tab-btn active" data-tab="neuron">1. 单个神经元计算</button>
       <button class="tab-btn" data-tab="act">2. ReLU 与 Sigmoid 曲线</button>
       <button class="tab-btn" data-tab="mlp">3. 多层感知机 MLP</button>
       <button class="tab-btn" data-tab="train">4. 训练 vs 推理</button>
@@ -31,7 +31,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">一个神经元 = ① 乘权重求和 + 偏置得到 z → ② 过激活函数得到输出</h2>
+            <h2 class="text-sm font-semibold">单个神经元 = ① 加权求和并加偏置得到 z → ② 经激活函数输出</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">权重 <code class="font-mono">w</code> 代表“有多重要”（可正可负）；偏置 <code class="font-mono">b</code> 相当于“门槛/底分”。</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -41,6 +41,7 @@
         </div>
 
         <div id="nr-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
+        <p class="fig-caption"><strong>图 1｜单个神经元前向计算流程</strong> 输入经权重相乘并加上偏置得到 z，再通过激活函数输出最终结果；拖动下方滑块可实时观察数值变化。</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
           <label class="space-y-1">
@@ -74,8 +75,8 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold">拖动 z，同时看 ReLU 和 Sigmoid 的输出</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">特别记住：<code class="font-mono">z = 0</code> 时，<code class="font-mono">ReLU(0) = 0</code>，<code class="font-mono">Sigmoid(0) = 0.5</code>！</p>
+            <h2 class="text-sm font-semibold">拖动 z，同步对比 ReLU 与 Sigmoid 输出</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">重点记忆：<code class="font-mono">z = 0</code> 时，<code class="font-mono">ReLU(0) = 0</code>，<code class="font-mono">Sigmoid(0) = 0.5</code>。</p>
           </div>
           <label class="flex items-center gap-2 text-xs">
             <span class="text-[var(--muted-foreground)]">z =</span>
@@ -103,6 +104,7 @@
             <p class="text-xs text-[var(--muted-foreground)]">不管 <code class="font-mono">z</code> 多大或多小，都被压在 <strong>0 和 1 之间</strong>（常用来表示“概率”）。</p>
           </div>
         </div>
+        <p class="fig-caption"><strong>图 2｜ReLU 与 Sigmoid 激活函数曲线对比</strong> 拖动上方 z 滑块可同步查看两者的输出点；在 z = 0 处，ReLU(0) = 0，Sigmoid(0) = 0.5。</p>
 
         <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5">
           <div class="font-semibold">补充对比：另外两个常考激活函数</div>
@@ -118,8 +120,8 @@
     <section id="panel-mlp" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div>
-          <h2 class="text-sm font-semibold">多层感知机（MLP）：把很多神经元排成一层层连起来</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">点击下面任意一层，看它负责“提取”什么东西：</p>
+          <h2 class="text-sm font-semibold">多层感知机（MLP）：将神经元分层全连接</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">点击下方任意一层，查看它负责提取的特征层级：</p>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs">
           <button class="btn btn-primary" data-layer="0">输入层（原始数据）</button>
@@ -128,6 +130,7 @@
           <button class="btn" data-layer="3">输出层（最终答案）</button>
         </div>
         <div id="mlp-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
+        <p class="fig-caption"><strong>图 3｜多层感知机（MLP）层级结构</strong> 高亮节点表示当前选中层，连线表示层间全连接；点击上方按钮可逐层查看特征抽象过程。</p>
         <p id="mlp-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></p>
       </div>
     </section>
@@ -137,16 +140,17 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">训练（学习改参数） vs 推理（拿学好的直接用）</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">切换模式，点“下一步”看数据往哪边走、权重 <code class="font-mono">w</code> 变不变！</p>
+            <h2 class="text-sm font-semibold">训练（更新参数） vs 推理（冻结参数做预测）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">切换模式并点击“下一步”，观察数据流向以及权重 <code class="font-mono">w</code> 是否变化。</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button class="btn btn-primary" id="ti-mode-train">训练模式（会改 w, b）</button>
-            <button class="btn" id="ti-mode-infer">推理模式（锁死 w, b）</button>
+            <button class="btn btn-primary" id="ti-mode-train">训练模式（更新 w, b）</button>
+            <button class="btn" id="ti-mode-infer">推理模式（冻结 w, b）</button>
           </div>
         </div>
 
         <div id="ti-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
+        <p class="fig-caption"><strong>图 4｜训练与推理流程对比</strong> 虚线表示反向传播梯度并更新 w、b，仅在训练阶段执行；推理阶段参数冻结，只做前向传播。</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2">
@@ -446,6 +450,43 @@
     document.getElementById('ti-next').addEventListener('click', () => { const len = tiMode === 'train' ? tiTrainSteps.length : tiInferSteps.length; if (tiIdx < len - 1) { tiIdx++; renderTi(); } });
     document.getElementById('ti-reset').addEventListener('click', () => { tiIdx = 0; renderTi(); });
     renderTi();
+
+    // ---------- Chapter Self-Check Quiz ----------
+    window.CAICP_QUIZ = [
+      {
+        q: '当输入加权求和并加偏置得到 z = 0 时，ReLU(z) 与 Sigmoid(z) 的输出分别是多少？',
+        options: [
+          '0 和 0',
+          '0 和 0.5',
+          '0.5 和 0.5',
+          '1 和 0.5'
+        ],
+        answer: 1,
+        explain: 'ReLU(z) = max(0, z)，在 z = 0 时输出为 0（负数也会被归零）；Sigmoid(z) = 1 / (1 + e⁻ᶻ)，当 z = 0 时 e⁰ = 1，因此输出为 1 / (1 + 1) = 0.5。'
+      },
+      {
+        q: '神经网络的“训练”与“推理”两个阶段，最核心的区别是什么？',
+        options: [
+          '训练只做前向传播，推理才进行反向传播',
+          '训练与推理都会不断更新权重 w 和偏置 b',
+          '训练会通过反向传播更新 w 和 b，推理时参数冻结只做前向传播',
+          '训练不需要标签，推理必须输入标准答案来计算损失'
+        ],
+        answer: 2,
+        explain: '训练阶段需要对比预测值与标签计算损失，再通过反向传播梯度更新权重 w 和偏置 b；推理阶段模型参数已经冻结不再改变，只需对新样本执行一次前向传播即可给出预测结果。'
+      },
+      {
+        q: '在梯度下降训练中，如果学习率（Learning Rate）设置得太大，最容易出现什么现象？',
+        options: [
+          '每次参数更新步长过大，损失函数容易震荡甚至无法收敛',
+          '模型自动跳过所有局部极小值，更快且稳定地到达最低点',
+          '参数会被自动冻结，模型直接进入推理模式',
+          '激活函数 ReLU 会自动切换为 Softmax'
+        ],
+        answer: 0,
+        explain: '学习率控制每次沿负梯度方向更新参数的步长（w ← w − 学习率 × 梯度）。如果学习率太大，每次跨步容易越过最优点，导致损失来回震荡甚至发散不收敛；反之，学习率太小则会让收敛变得非常缓慢。'
+      }
+    ];
   </script>
 </body>
 </html>

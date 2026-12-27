@@ -31,12 +31,13 @@
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold">同一个 3×3 卷积核在 5×5 图像上滑动：对应元素“先相乘，再相加”</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">每停在一个位置，9 个数各自乘完再全部加起来，就得到右表里的 <strong>1 个格子</strong>（这里用竖边缘检测核，负值=左边亮起，正值=右边落下）。</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">每停在一个位置，9 个数各自乘完再全部加起来，就得到右表里的 <strong>1 个格子</strong>（这里用竖直边缘检测核：从暗变亮得负值，从亮变暗得正值）。</p>
           </div>
           <span id="conv-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
         </div>
 
         <div id="conv-viz" class="w-full overflow-x-auto flex justify-center"></div>
+        <p class="fig-caption"><strong>图 1｜3×3 卷积核滑动计算</strong> 黄色窗口每移动一步，框内 9 个像素与卷积核对应相乘再相加，得到右侧输出特征图中的 1 个数值。</p>
 
         <div id="conv-formula" class="text-xs font-mono bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5 leading-relaxed overflow-x-auto"></div>
 
@@ -50,7 +51,7 @@
 
       <!-- Matrix Addition comparison -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
-        <h3 class="text-sm font-semibold">顺手区分：矩阵加法 vs 卷积计算</h3>
+        <h3 class="text-sm font-semibold">对比区分：矩阵加法 vs 卷积计算</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
             <div class="font-semibold text-[var(--primary)]">矩阵加法（形状必须一模一样）</div>
@@ -70,8 +71,8 @@
     <section id="panel-size" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div>
-          <h2 class="text-sm font-semibold">数一共能盖几次：拿着“小框”从左往右挪</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">不用背公式，直接看下面列出来的每一次盖住了哪些格子！</p>
+          <h2 class="text-sm font-semibold">卷积输出尺寸：滑动窗口从左往右挪动演示</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">拖动滑块观察每一次窗口覆盖的格子，直观理解输出长度公式。</p>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
@@ -99,6 +100,7 @@
 
         <!-- Clean original strip + aligned window list -->
         <div id="sz-svg" class="w-full overflow-x-auto text-center"></div>
+        <p class="fig-caption"><strong>图 2｜一维滑动窗口展开图</strong> 每一行标出窗口在填充后序列上的合法位置，总行数即输出长度；红色虚线框表示末尾不足一个窗口宽度、被舍弃的剩余格子。</p>
 
         <!-- Big simple answer + formula -->
         <div id="sz-steps" class="text-sm font-semibold bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-4 py-3 text-center"></div>
@@ -124,6 +126,7 @@
           </div>
         </div>
         <div id="pl-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <p class="fig-caption"><strong>图 3｜2×2 池化下采样（步长 2）</strong> 四种颜色对应四个不重叠窗口：最大池化保留每块最大值（加粗框），平均池化计算块内均值，且通道数保持不变。</p>
         <p id="pl-msg" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></p>
         <div class="bg-[var(--background)] border border-[var(--warning)] rounded-xl p-3 text-xs leading-relaxed">
           <strong class="text-[var(--warning)]">高频考点：池化层没有可学习参数（权重）</strong>——它只是机械地取最大值或平均值，不参与反向传播更新权重；而卷积层和全连接层才有可学习参数。
@@ -155,6 +158,7 @@
         </div>
 
         <div id="fl-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <p class="fig-caption"><strong>图 4｜特征图展平与全连接分类</strong> 将 H×W×C 的立体特征图拉直成长度为 H×W×C 的一维向量，再送入全连接层加权汇总并输出各类别得分。</p>
         <div id="fl-msg" class="text-xs font-mono bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></div>
       </div>
     </section>
@@ -514,6 +518,38 @@
     }
     ['fl-h','fl-w','fl-c'].forEach(id => document.getElementById(id).addEventListener('input', renderFlat));
     renderFlat();
+
+    // ---------- Self-check quiz ----------
+    window.CAICP_QUIZ = [
+      {
+        q: '输入特征图尺寸为 6×6，使用 3×3 卷积核，Padding P = 1，Stride S = 2。若只看单个输出通道，输出特征图的尺寸是多少？',
+        options: ['2×2', '3×3', '4×4', '5×5'],
+        answer: 1,
+        explain: '代入卷积输出尺寸公式 ⌊(N + 2P − K) / S⌋ + 1 = ⌊(6 + 2×1 − 3) / 2⌋ + 1 = ⌊5 / 2⌋ + 1 = 2 + 1 = 3，因此输出为 3×3。'
+      },
+      {
+        q: '在经典卷积神经网络中，关于最大池化（Max Pooling）和平均池化（Avg Pooling）层的参数，下列说法正确的是？',
+        options: [
+          '它们没有可学习参数，仅按固定规则下采样',
+          '每个 2×2 窗口需要学习 4 个权重和一个偏置',
+          '只有最大池化有可学习参数，平均池化没有',
+          '池化层参数数量与输入通道数成正比'
+        ],
+        answer: 0,
+        explain: '池化层只执行固定的聚合操作（取窗口最大值或平均值），不包含权重和偏置，因此在反向传播时不更新参数；可学习参数主要集中在卷积层和全连接层中。'
+      },
+      {
+        q: '在卷积层中对输入特征图进行补零填充（Zero Padding）的主要作用是什么？',
+        options: [
+          '增加卷积核本身的参数数量以提升拟合能力',
+          '替代激活函数，为网络引入非线性表达',
+          '保持输出特征图尺寸，并减少边缘像素信息丢失',
+          '将三维特征图展平为一维向量送入全连接层'
+        ],
+        answer: 2,
+        explain: '不做填充时，卷积后特征图会不断缩小，且边缘像素参与计算的次数远少于内部像素。通过补零填充可以控制输出尺寸保持不变，同时让边缘信息得到更充分的保留。'
+      }
+    ];
   </script>
 </body>
 </html>

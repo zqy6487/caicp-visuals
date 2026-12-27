@@ -12,7 +12,7 @@
   <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
     <header class="space-y-1">
       <h1 class="text-lg font-semibold tracking-tight">贝叶斯・Transformer QKV・最小二乘・最大似然</h1>
-      <p class="text-xs text-[var(--muted-foreground)]">拖动滑块或点击词语，把抽象公式变成一眼看懂的图。</p>
+      <p class="text-xs text-[var(--muted-foreground)]">拖动滑块或点击词语，直观理解核心公式背后的概率与几何含义。</p>
     </header>
 
     <nav class="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)]">
@@ -27,7 +27,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div>
           <h2 class="text-sm font-semibold">以 10,000 人筛查为例：检测结果为“阳性”时，实际患病的概率有多大？</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">试试把“先验患病率”从 <strong>1%</strong> 拖到 <strong>20%</strong>，直观感受<strong>先验概率</strong>对结果的影响。</p>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">将“先验患病率”从 <strong>1%</strong> 调至 <strong>20%</strong>，观察<strong>先验概率</strong>如何显著改变阳性结果的后验概率。</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
@@ -45,19 +45,25 @@
           </label>
         </div>
 
-        <div id="by-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-3"></div>
+        <div class="space-y-1.5">
+          <div id="by-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-3"></div>
+          <p class="fig-caption"><strong>图 1｜万人筛查分流树</strong> 先按先验患病率拆分患病与未患病人数，再按灵敏度和假阳性率得到 TP、FN、FP、TN 四类结果。</p>
+        </div>
 
         <!-- Bar comparison inside all positives -->
-        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-2">
-          <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-            <span class="font-semibold">在全部检测“阳性”的样本中（<span id="by-pos-total" class="font-mono"></span> 人）：</span>
-            <span class="font-semibold">实际患病占比 P(患病|阳性) = <span id="by-post" class="text-base font-mono font-bold text-[var(--primary)]"></span></span>
+        <div class="space-y-1.5">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+              <span class="font-semibold">在全部检测“阳性”的样本中（<span id="by-pos-total" class="font-mono"></span> 人）：</span>
+              <span class="font-semibold">实际患病占比 P(患病|阳性) = <span id="by-post" class="text-base font-mono font-bold text-[var(--primary)]"></span></span>
+            </div>
+            <div class="w-full h-7 rounded-lg overflow-hidden flex border border-[var(--border)]">
+              <div id="by-bar-tp" class="h-full flex items-center justify-center text-xs font-semibold transition-all" style="background:var(--success);color:var(--primary-foreground)"></div>
+              <div id="by-bar-fp" class="h-full flex items-center justify-center text-xs font-semibold transition-all" style="background:var(--error);color:var(--primary-foreground)"></div>
+            </div>
+            <div id="by-msg" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
           </div>
-          <div class="w-full h-7 rounded-lg overflow-hidden flex border border-[var(--border)]">
-            <div id="by-bar-tp" class="h-full flex items-center justify-center text-xs font-semibold transition-all" style="background:var(--success);color:var(--primary-foreground)"></div>
-            <div id="by-bar-fp" class="h-full flex items-center justify-center text-xs font-semibold transition-all" style="background:var(--error);color:var(--primary-foreground)"></div>
-          </div>
-          <div id="by-msg" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+          <p class="fig-caption"><strong>图 2｜阳性样本构成比例</strong> 绿色为真阳性、红色为假阳性；先验概率较低时，假阳性人数容易超过真阳性。</p>
         </div>
 
         <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-2">
@@ -85,7 +91,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">点击句子里任意一个词：看它的 <code class="font-mono">Q</code> 去找谁的 <code class="font-mono">K</code>，再混合 <code class="font-mono">V</code></h2>
+            <h2 class="text-sm font-semibold">点击句中任意词语：观察它的 <code class="font-mono">Q</code> 如何匹配各词的 <code class="font-mono">K</code> 并加权汇总 <code class="font-mono">V</code></h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">线条越粗、颜色越深，说明<strong>注意力权重</strong>越高（总和 = 100%）。</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -94,26 +100,29 @@
           </div>
         </div>
 
-        <div id="qkv-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
+        <div class="space-y-1.5">
+          <div id="qkv-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
+          <p class="fig-caption"><strong>图 3｜词元自注意力连线图</strong> 点击任意词语发出查询 Q，弧线粗细与透明度对应它分配给各词 K/V 的注意力权重（总和为 100%）。</p>
+        </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-1.5">
-            <div class="font-semibold text-[var(--warning)]">第 1 步：拿 Q 去比每个词的 K</div>
+            <div class="font-semibold text-[var(--warning)]">第 1 步：用 Q 匹配各词的 K</div>
             <div id="qkv-step1" class="text-[var(--muted-foreground)] leading-relaxed"></div>
           </div>
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-1.5">
-            <div class="font-semibold text-[var(--primary)]">第 2 步：变百分比权重（总和 100%）</div>
+            <div class="font-semibold text-[var(--primary)]">第 2 步：归一化为注意力权重（总和 100%）</div>
             <div id="qkv-step2" class="space-y-1"></div>
           </div>
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-1.5">
-            <div class="font-semibold text-[var(--success)]">第 3 步：按权重加总每个词的 V</div>
+            <div class="font-semibold text-[var(--success)]">第 3 步：按权重加权汇总各词的 V</div>
             <div id="qkv-step3" class="text-[var(--muted-foreground)] leading-relaxed font-mono"></div>
           </div>
         </div>
 
         <div class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2 text-[var(--muted-foreground)]">
           <strong class="text-[var(--foreground)]">对比两句里的“它”：</strong>
-          句子 1 里“它”主要盯住<strong>猫</strong>（睡着了）；句子 2 里“它”主要盯住<strong>球</strong>（滚进草丛）——这就是靠 <strong>Q 找 K 算权重、再混 V</strong> 读懂上下文的！
+          句子 1 中“它”主要关注<strong>猫</strong>（睡着了）；句子 2 中“它”主要关注<strong>球</strong>（滚进草丛）——这正是通过 <strong>Q 与 K 计算权重、再加权汇总 V</strong> 来理解上下文。
         </div>
 
         <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
@@ -129,22 +138,25 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">亲手调直线：把所有红色“误差小正方形”的总面积压到最小！</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">“二乘”就是<strong>平方</strong>——每个点到直线的竖直误差平方，刚好就是一个<strong>小正方形的面积</strong>。</p>
+            <h2 class="text-sm font-semibold">调整拟合直线：使所有红色残差正方形的总面积最小</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">“二乘”即<strong>平方</strong>：每个点到直线的竖直残差平方，在几何上等于一个<strong>红色正方形的面积</strong>。</p>
           </div>
           <button class="btn btn-primary" id="ols-best">一键切到最优直线</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
-          <div id="ols-svg" class="md:col-span-3 w-full overflow-x-auto flex justify-center"></div>
+          <div class="md:col-span-3 space-y-1.5">
+            <div id="ols-svg" class="w-full overflow-x-auto flex justify-center"></div>
+            <p class="fig-caption"><strong>图 4｜最小二乘残差正方形</strong> 每个红色正方形面积等于对应数据点到直线的竖直误差平方，最优直线使所有面积之和最小。</p>
+          </div>
           <div class="md:col-span-2 space-y-3 text-xs">
             <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-3">
               <label class="block space-y-1">
-                <div class="flex justify-between"><span>斜率 k（陡不陡）</span><span id="ols-k-v" class="font-mono font-bold"></span></div>
+                <div class="flex justify-between"><span>斜率 k（倾斜程度）</span><span id="ols-k-v" class="font-mono font-bold"></span></div>
                 <input id="ols-k" type="range" min="0" max="2" step="0.01" value="0.4" class="w-full accent-[var(--primary)]" />
               </label>
               <label class="block space-y-1">
-                <div class="flex justify-between"><span>截距 b（高低）</span><span id="ols-b-v" class="font-mono font-bold"></span></div>
+                <div class="flex justify-between"><span>截距 b（上下平移）</span><span id="ols-b-v" class="font-mono font-bold"></span></div>
                 <input id="ols-b" type="range" min="0" max="4" step="0.01" value="2.8" class="w-full accent-[var(--primary)]" />
               </label>
             </div>
@@ -163,8 +175,8 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">扔 10 次硬币，拖动你猜的正面概率 <code class="font-mono">p</code>，爬到曲线最高峰！</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">哪个 <code class="font-mono">p</code> 让“眼前这个结果”发生的概率最大，MLE 就选哪个。</p>
+            <h2 class="text-sm font-semibold">抛 10 次硬币，调节假设的正面概率 <code class="font-mono">p</code>，寻找似然曲线的最高点</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">哪个 <code class="font-mono">p</code> 使当前观测结果出现的概率最大，MLE 就将其作为最优估计。</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button class="btn" data-mle-k="5">5 正 5 反</button>
@@ -174,12 +186,15 @@
         </div>
 
         <label class="flex items-center gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl px-3 py-2.5">
-          <span class="shrink-0">我猜单次正面概率 p =</span>
+          <span class="shrink-0">假设单次正面概率 p =</span>
           <input id="mle-p" type="range" min="0.05" max="0.95" step="0.05" value="0.5" class="flex-1 accent-[var(--primary)]" />
           <span id="mle-p-v" class="font-mono font-bold w-10 text-right">0.50</span>
         </label>
 
-        <div id="mle-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
+        <div class="space-y-1.5">
+          <div id="mle-svg" class="w-full overflow-x-auto bg-[var(--background)] rounded-xl border border-[var(--card-border)] p-2"></div>
+          <p class="fig-caption"><strong>图 5｜二项分布似然曲线</strong> 横轴为假设的正面概率 p，纵轴为观测结果的出现概率；曲线最高点即最大似然估计值。</p>
+        </div>
         <div id="mle-msg" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5 leading-relaxed"></div>
       </div>
     </section>
@@ -491,6 +506,43 @@
       b.addEventListener('click', () => { mleK = Number(b.dataset.mleK); renderMle(); });
     });
     renderMle();
+
+    // ---------- Chapter Self-Check Quiz ----------
+    window.CAICP_QUIZ = [
+      {
+        q: '某疾病在人群中的先验患病率为 1%，检测灵敏度（真阳性率）为 90%，假阳性率（未患病却检出阳性）为 9%。若某人检测结果为阳性，他实际患病的后验概率约为多少？',
+        options: [
+          '约 90.0%，因为检测灵敏度很高',
+          '约 50.0%，真阳性与假阳性大致相等',
+          '约 9.2%，因为健康基数大导致假阳性占多数',
+          '约 1.0%，检测结果不改变先验概率'
+        ],
+        answer: 2,
+        explain: '以 10,000 人为例：患病 100 人中检出真阳性 90 人，未患病 9,900 人中误报假阳性 891 人。全部阳性共 981 人，实际患病占比仅为 90 ÷ 981 ≈ 9.2%。当先验概率很低时，即使灵敏度较高，假阳性人数仍可能远超真阳性。'
+      },
+      {
+        q: '在 Transformer 的缩放点积自注意力机制中，计算 Q 与 K 的点积后为什么要除以 √d_k，再送入 Softmax？',
+        options: [
+          '为了降低自注意力计算的理论时间复杂度',
+          '为了防止维度 d_k 较大时点积值过大，导致 Softmax 进入梯度极小的饱和区',
+          '为了使输出向量 V 的所有分量严格落在 [0, 1] 区间',
+          '为了消除位置编码带来的序列顺序信息'
+        ],
+        answer: 1,
+        explain: '当特征维度 d_k 增大时，若 Q 和 K 各分量均值约为 0、方差约为 1，点积的方差会按 d_k 线性放大。除以 √d_k 可将点积方差拉回 1 附近，避免 Softmax 分布过度尖锐、进入梯度接近 0 的饱和区，从而保证训练稳定。'
+      },
+      {
+        q: '抛一枚硬币 10 次，观测到 7 次正面、3 次反面。根据最大似然估计（MLE），单次抛掷出现正面的概率 p 应估计为多少？',
+        options: [
+          '0.7，因为该取值使观测到“7 正 3 反”的概率最大',
+          '0.5，因为硬币理论上一定正反面等概率',
+          '0.3，因为反面出现较少需要提高其权重',
+          '1.0，因为正面出现次数超过半数'
+        ],
+        answer: 0,
+        explain: '最大似然估计选择能使当前观测结果出现概率最大的参数。二项分布似然函数 L(p) = C(10,7) × p⁷ × (1 − p)³ 对 p 求导并令导数为 0，可得 p = 7 ÷ 10 = 0.7（此时概率约 26.7%，明显高于 p = 0.5 时的 11.7%）。'
+      }
+    ];
   </script>
 </body>
 </html>

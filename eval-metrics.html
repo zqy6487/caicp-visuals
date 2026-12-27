@@ -48,7 +48,7 @@
   <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
     <header class="space-y-1">
       <h1 class="text-lg font-semibold tracking-tight">模型评估指标</h1>
-      <p class="text-xs text-[var(--muted-foreground)]">点击指标卡片，混淆矩阵里会自动亮出它用的<strong>分子（绿框）</strong>和<strong>分母（黄框）</strong>！</p>
+      <p class="text-xs text-[var(--muted-foreground)]">点击右侧指标卡片，混淆矩阵会高亮对应公式的<strong>分子（绿框）</strong>与<strong>分母其余项（黄框）</strong>。</p>
     </header>
 
     <nav class="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)]">
@@ -106,6 +106,7 @@
               <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded border-2" style="border-color:var(--warning);background:color-mix(in srgb,var(--warning) 18%,transparent)"></span>分母的另一部分</span>
               <span id="cm-total" class="ml-auto font-mono">总数 = 100</span>
             </div>
+            <p class="fig-caption"><strong>图 1｜混淆矩阵与分子/分母高亮</strong> 拖动滑块调整四格样本数，点击右侧指标卡可高亮对应公式的分子（绿框）与分母其余项（黄框）。</p>
           </div>
 
           <!-- Right: 4 clickable metric cards -->
@@ -121,16 +122,16 @@
 
             <button type="button" class="metric-card active" data-metric="prec">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold">精确率（Precision）— 竖着看左列！</span>
+                <span class="text-sm font-semibold">精确率（Precision）— 竖看左列</span>
                 <span id="out-prec" class="text-lg font-mono font-bold tabular-nums text-[var(--primary)]"></span>
               </div>
               <div id="sub-prec" class="text-xs text-[var(--muted-foreground)] mt-1 font-mono"></div>
-              <div class="text-xs text-[var(--muted-foreground)] mt-1">模型喊“抓到了！”的样本里（TP+FP），真抓对的比例。</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">模型预测为正类的样本（TP+FP）中，真正属于正类的比例。</div>
             </button>
 
             <button type="button" class="metric-card" data-metric="rec">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold">召回率（Recall）— 横着看上行！</span>
+                <span class="text-sm font-semibold">召回率（Recall）— 横看上行</span>
                 <span id="out-rec" class="text-lg font-mono font-bold tabular-nums text-[var(--primary)]"></span>
               </div>
               <div id="sub-rec" class="text-xs text-[var(--muted-foreground)] mt-1 font-mono"></div>
@@ -139,11 +140,11 @@
 
             <button type="button" class="metric-card" data-metric="f1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold">F1-Score（F1 分数）— 调和平均！</span>
+                <span class="text-sm font-semibold">F1-Score（F1 分数）— 调和平均</span>
                 <span id="out-f1" class="text-lg font-mono font-bold tabular-nums text-[var(--primary)]"></span>
               </div>
               <div id="sub-f1" class="text-xs text-[var(--muted-foreground)] mt-1 font-mono"></div>
-              <div class="text-xs text-[var(--muted-foreground)] mt-1">精确率和召回率必须同时高，F1 才高，不能用算术平均凑数。</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">精确率与召回率需同时较高，F1 才会高，不能用算术平均替代。</div>
             </button>
           </div>
         </div>
@@ -153,7 +154,7 @@
 
       <!-- Exam metric selection strip -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-        <div class="text-xs font-semibold text-[var(--foreground)]">考试怎么选指标？</div>
+        <div class="text-xs font-semibold text-[var(--foreground)]">常见场景如何选择评估指标？</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-[var(--muted-foreground)] leading-relaxed">
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5">
             <strong class="text-[var(--foreground)]">怕误报</strong>（如垃圾邮件拦截）→ 看<strong class="text-[var(--primary)]">精确率</strong>
@@ -169,10 +170,10 @@
 
       <!-- Trick to remember TP/FP/FN/TN -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-xs text-[var(--muted-foreground)] leading-relaxed">
-        <strong class="text-[var(--foreground)]">2 个字母怎么秒记：</strong>
-        <strong>后一个字母</strong>看<strong>模型猜了啥</strong>（<code class="font-mono">P</code>=猜正，<code class="font-mono">N</code>=猜负）；
-        <strong>前一个字母</strong>看<strong>猜得对不对</strong>（<code class="font-mono">T</code>=对，<code class="font-mono">F</code>=错）。
-        所以 <code class="font-mono">FP</code> = 猜它是正，但猜错了（误报）；<code class="font-mono">FN</code> = 猜它是负，但猜错了（漏掉）。
+        <strong class="text-[var(--foreground)]">两字母快速记忆：</strong>
+        <strong>后一个字母</strong>表示<strong>模型预测结果</strong>（<code class="font-mono">P</code>=预测正，<code class="font-mono">N</code>=预测负）；
+        <strong>前一个字母</strong>表示<strong>预测是否正确</strong>（<code class="font-mono">T</code>=正确，<code class="font-mono">F</code>=错误）。
+        所以 <code class="font-mono">FP</code> = 预测为正但判断错误（误报）；<code class="font-mono">FN</code> = 预测为负但判断错误（漏检）。
       </div>
     </section>
 
@@ -182,7 +183,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-sm font-semibold">假设有 4 条预测记录，前 3 条误差都是 <code class="font-mono">1</code>，拖动第 4 条的误差：</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">看看当某一条预测“特别离谱”时，<strong>MAE（绝对值平均）</strong>和 <strong>MSE（平方平均）</strong>各自怎么反应。</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">观察单条预测出现离群大误差时，<strong>MAE（平均绝对误差）</strong>与 <strong>MSE（均方误差）</strong>的响应差异。</p>
           </div>
           <label class="flex items-center gap-2 text-xs">
             <span class="text-[var(--muted-foreground)]">第 4 条误差 =</span>
@@ -199,6 +200,7 @@
             </div>
             <div id="mae-svg"></div>
             <div id="mae-note" class="text-xs text-[var(--muted-foreground)]"></div>
+            <p class="fig-caption"><strong>图 2｜MAE 绝对误差柱状图</strong> 纵轴上限为 10，各条按 |误差| 线性增长，离群值对均值影响较温和。</p>
           </div>
 
           <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-2">
@@ -208,6 +210,7 @@
             </div>
             <div id="mse-svg"></div>
             <div id="mse-note" class="text-xs text-[var(--muted-foreground)]"></div>
+            <p class="fig-caption"><strong>图 3｜MSE 平方误差柱状图</strong> 纵轴上限为 100，各条按 误差² 放大，第 4 条离群值迅速主导整体均方误差。</p>
           </div>
         </div>
 
@@ -251,9 +254,9 @@
     // ---------- TAB 1: Confusion Matrix ----------
     const presets = {
       default: { tp: 8, fn: 2, fp: 4, tn: 86, tip: '基础筛查（100 人中有 10 位实际患病）：模型检出 12 个阳性，其中真阳性 8 例、假阳性（误报）4 例、假阴性（漏检）2 例。' },
-      spam:    { tp: 12, fn: 8, fp: 1, tn: 79, tip: '<strong>垃圾邮件拦截（看重精确率）：</strong>误报（FP=1）会把老板的重要邮件当垃圾删掉，所以宁可召回率低一点（漏 8 封广告），也要保证精确率高（92.3%）。' },
-      alarm:   { tp: 9, fn: 1, fp: 15, tn: 75, tip: '<strong>火灾 / 癌症筛查（看重召回率）：</strong>漏掉（FN）后果很严重！宁可误报 15 次多检查一下（精确率低），也要把召回率拉到 90% 以上。' },
-      lazy:    { tp: 0, fn: 2, fp: 0, tn: 98, tip: '<strong>经典考坑（类别不平衡）：</strong>100 人只有 2 个病人，模型偷懒全部猜“没病”！准确率高达 <strong>98%</strong>，但召回率是 <strong>0%</strong>（一个病人也没抓到）——所以光看准确率会上当！' }
+      spam:    { tp: 12, fn: 8, fp: 1, tn: 79, tip: '<strong>垃圾邮件拦截（看重精确率）：</strong>误报（FP=1）会把重要邮件误判为垃圾邮件，因此宁可召回率略低（漏检 8 封广告），也要保持高精确率（92.3%）。' },
+      alarm:   { tp: 9, fn: 1, fp: 15, tn: 75, tip: '<strong>火灾 / 癌症筛查（看重召回率）：</strong>漏检（FN）后果严重，宁可多误报 15 次进行复核（精确率较低），也要将召回率保持在 90% 以上。' },
+      lazy:    { tp: 0, fn: 2, fp: 0, tn: 98, tip: '<strong>经典考坑（类别不平衡）：</strong>100 人中仅 2 名患者，模型全部预测为“没病”，准确率高达 <strong>98%</strong>，但召回率为 <strong>0%</strong>（未检出任何患者）——因此类别不平衡时不能仅看准确率。' }
     };
     let activeMetric = 'prec';
     let currentTip = presets.default.tip;
@@ -321,7 +324,7 @@
     ['in-tp', 'in-fn', 'in-fp', 'in-tn'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('btn-primary'));
-        currentTip = '你可以继续点右侧的 4 张指标卡，对比它们分别用矩阵里的哪几个格子！';
+        currentTip = '点击右侧 4 张指标卡，对比各指标分别使用矩阵中的哪些单元格。';
         renderCm();
       });
     });
@@ -392,11 +395,48 @@
       document.getElementById('mae-note').innerHTML = `第 4 条贡献了总误差的 <strong>${(e / absSum * 100).toFixed(1)}%</strong>（${e} / ${absSum}）。`;
       document.getElementById('mse-note').innerHTML = `第 4 条贡献了总误差的 <strong style="color:var(--error)">${(e * e / sqSum * 100).toFixed(1)}%</strong>（${e * e} / ${sqSum}）。`;
       document.getElementById('err-summary').innerHTML = e >= 5
-        ? `看！第 4 条误差只放大到 <strong>${e}</strong>，但平方后直接炸到 <strong>${e * e}</strong>——在 MSE 里，几乎全由这一条大误差主导，所以说 <strong>MSE 对大误差更敏感</strong>！`
-        : `继续把滑块往右拉到 <strong>6 ~ 10</strong>，感受一下平方是怎么把大误差“急剧放大”的！`;
+        ? `第 4 条误差为 <strong>${e}</strong>，平方后放大为 <strong>${e * e}</strong>——在 MSE 中，这一条大误差占据绝大部分比重，因此 <strong>MSE 对离群大误差更敏感</strong>。`
+        : `将滑块向右拖至 <strong>6～10</strong>，观察平方运算如何急剧放大离群大误差。`;
     }
     errSlider.addEventListener('input', renderErr);
     renderErr();
+
+    // ---------- Self-check Quiz (rendered automatically by nav.js) ----------
+    window.CAICP_QUIZ = [
+      {
+        q: '某疾病筛查测试集共 1000 名样本，其中 980 人健康（负类）、20 人患病（正类）。若模型把所有人一律预测为“健康”，它的准确率与召回率分别是多少？',
+        options: [
+          '准确率 2%，召回率 98%',
+          '准确率 98%，召回率 0%',
+          '准确率 98%，召回率 98%',
+          '准确率 50%，召回率 0%'
+        ],
+        answer: 1,
+        explain: '样本中 98% 为负类，全猜负类可得 TP = 0、FN = 20、TN = 980。准确率 = (0 + 980) ÷ 1000 = 98%，但召回率 = 0 ÷ (0 + 20) = 0%，一名患者也没有检出。因此在类别极度不平衡时，仅看准确率会产生虚高陷阱。'
+      },
+      {
+        q: '在早期癌症筛查或银行欺诈交易检测场景中，“漏掉真正的正类样本（FN）”往往代价极高。此时评估模型应最优先关注哪个指标？',
+        options: [
+          '精确率（Precision）',
+          '准确率（Accuracy）',
+          '召回率（Recall）',
+          '均方误差（MSE）'
+        ],
+        answer: 2,
+        explain: '召回率 = TP ÷ (TP + FN)，衡量所有真实正类样本中被成功找回的比例。当业务最怕漏检（如癌症筛查漏诊、欺诈漏放）时，需要尽量压低 FN、提高召回率；精确率更适用于怕误报的场景（如垃圾邮件拦截），MSE 属于回归指标而非分类指标。'
+      },
+      {
+        q: '若在公式中代入精确率 P = 100%、召回率 R = 0%，F1-Score（调和平均）的计算结果是多少？',
+        options: [
+          '100%',
+          '50%',
+          '0%',
+          '25%'
+        ],
+        answer: 2,
+        explain: 'F1-Score 是精确率与召回率的调和平均，公式为 2 × P × R ÷ (P + R)。代入 P = 1、R = 0 得 2 × 1 × 0 ÷ (1 + 0) = 0%；与算术平均（50%）不同，只有当 P 和 R 同时较高时 F1 才会高。'
+      }
+    ];
   </script>
 </body>
 </html>
