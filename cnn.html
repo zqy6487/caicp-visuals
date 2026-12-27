@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>卷积神经网络 CNN 交互示意图</title>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="nav.js" defer></script>
+<style>
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .tab-btn {
+      padding: 0.5rem 0.875rem;
+      border-radius: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      color: var(--muted-foreground);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+    .tab-btn.active { color: var(--primary-foreground); background: var(--primary); }
+    svg text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="site-nav" data-active="cnn"></div>
+  <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
+    <header class="space-y-1">
+      <h1 class="text-lg font-semibold tracking-tight">卷积神经网络（CNN）交互示意图</h1>
+      <p class="text-xs text-[var(--muted-foreground)]">小提示：你截图里公式显示的 <code class="font-mono">□ ... □</code> 是 <strong>向下取整符号 <code class="font-mono">⌊ ... ⌋</code></strong>（比如 <code class="font-mono">⌊2.9⌋ = 2</code>）。</p>
+    </header>
+
+    <nav class="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)]">
+      <button class="tab-btn active" data-tab="conv">1. 卷积滑动（与矩阵加法对比）</button>
+      <button class="tab-btn" data-tab="size">2. 输出尺寸计算器</button>
+      <button class="tab-btn" data-tab="pool">3. 最大池化 vs 平均池化</button>
+      <button class="tab-btn" data-tab="flat">4. 展平与全连接</button>
+    </nav>
+
+    <!-- TAB 1: Convolution sliding -->
+    <section id="panel-conv" class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">同一个 3×3 卷积核在 5×5 图像上滑动：对应元素“先相乘，再相加”</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">每停在一个位置，9 个数各自乘完再全部加起来，就得到右表里的 <strong>1 个格子</strong>（这里用竖边缘检测核，负值=左边亮起，正值=右边落下）。</p>
+          </div>
+          <span id="conv-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
+        </div>
+
+        <div id="conv-viz" class="w-full overflow-x-auto flex justify-center"></div>
+
+        <div id="conv-formula" class="text-xs font-mono bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5 leading-relaxed overflow-x-auto"></div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="btn" id="conv-prev">上一步</button>
+          <button class="btn btn-primary" id="conv-next">下一步</button>
+          <button class="btn" id="conv-reset">重置</button>
+          <span class="ml-auto text-xs text-[var(--muted-foreground)]">默认不翻转核、偏置 = 0</span>
+        </div>
+      </div>
+
+      <!-- Matrix Addition comparison -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <h3 class="text-sm font-semibold">顺手区分：矩阵加法 vs 卷积计算</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+            <div class="font-semibold text-[var(--primary)]">矩阵加法（形状必须一模一样）</div>
+            <div class="font-mono leading-relaxed">[[1, 2], [3, 4]] + [[10, 20], [30, 40]]<br/>= [[11, 22], [33, 44]]</div>
+            <div class="text-[var(--muted-foreground)]">对应位置相加，<strong>结果还是同样大小的矩阵</strong>。</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+            <div class="font-semibold text-[var(--warning)]">卷积局部计算（对应相乘，再全加）</div>
+            <div class="font-mono leading-relaxed">窗口 [[1, 2], [3, 4]] ⊙ 核 [[1, 0], [0, 2]]<br/>= 1×1 + 2×0 + 3×0 + 4×2 = <strong>9</strong></div>
+            <div class="text-[var(--muted-foreground)]">整个局部窗口压成 <strong>1 个数字</strong>！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Output Size Calculator (Super simple sliding window list) -->
+    <section id="panel-size" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div>
+          <h2 class="text-sm font-semibold">数一共能盖几次：拿着“小框”从左往右挪</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">不用背公式，直接看下面列出来的每一次盖住了哪些格子！</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>原格子数 (N)</span><span id="sz-n-v" class="font-mono font-bold"></span></div>
+            <input id="sz-n" type="range" min="3" max="8" value="7" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>小框盖几格 (K)</span><span id="sz-k-v" class="font-mono font-bold"></span></div>
+            <input id="sz-k" type="range" min="1" max="5" value="3" class="w-full accent-[var(--warning)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>左右各加 0 (P)</span><span id="sz-p-v" class="font-mono font-bold"></span></div>
+            <input id="sz-p" type="range" min="0" max="2" value="0" class="w-full accent-[var(--success)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>每次挪几格 (S)</span><span id="sz-s-v" class="font-mono font-bold"></span></div>
+            <input id="sz-s" type="range" min="1" max="3" value="1" class="w-full accent-[var(--error)]" />
+          </label>
+          <label class="space-y-1 col-span-2 sm:col-span-1">
+            <div class="flex justify-between"><span>几个框 (C)</span><span id="sz-c-v" class="font-mono font-bold"></span></div>
+            <input id="sz-c" type="range" min="1" max="8" value="4" class="w-full accent-[var(--primary)]" />
+          </label>
+        </div>
+
+        <!-- Clean original strip + aligned window list -->
+        <div id="sz-svg" class="w-full overflow-x-auto flex justify-center"></div>
+
+        <!-- Big simple answer + formula -->
+        <div id="sz-steps" class="text-sm font-semibold bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-4 py-3 text-center"></div>
+        <div id="sz-formula" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Pooling -->
+    <section id="panel-pool" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">池化（Pooling）：缩小尺寸、保留关键信息（2×2 窗口，步长 2）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">常见池化会<strong>保留通道数</strong>（例如 4×4×8 池化后变成 2×2×8）。</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button class="btn btn-primary" id="pl-max">最大池化（取最大值）</button>
+            <button class="btn" id="pl-avg">平均池化（取平均值）</button>
+          </div>
+        </div>
+        <div id="pl-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <p id="pl-msg" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></p>
+      </div>
+    </section>
+
+    <!-- TAB 4: Flatten & FC -->
+    <section id="panel-flat" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div>
+          <h2 class="text-sm font-semibold">展平（Flatten）与全连接层：把“立体特征图”拉直成一排数字，再打分分类</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">拖滑块试试 <strong>展平后长度 = 高 × 宽 × 通道数</strong>：</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>高 H</span><span id="fl-h-v" class="font-mono font-bold"></span></div>
+            <input id="fl-h" type="range" min="1" max="5" value="2" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>宽 W</span><span id="fl-w-v" class="font-mono font-bold"></span></div>
+            <input id="fl-w" type="range" min="1" max="5" value="2" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>通道数 C</span><span id="fl-c-v" class="font-mono font-bold"></span></div>
+            <input id="fl-c" type="range" min="1" max="6" value="3" class="w-full accent-[var(--warning)]" />
+          </label>
+        </div>
+
+        <div id="fl-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <div id="fl-msg" class="text-xs font-mono bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + t));
+      });
+    });
+
+    // ---------- TAB 1: Convolution ----------
+    const convIn = [
+      [0, 0, 0, 0, 0],
+      [0, 0, 1, 1, 0],
+      [0, 0, 1, 1, 0],
+      [0, 0, 1, 1, 0],
+      [0, 0, 0, 0, 0]
+    ];
+    const convK = [
+      [1, 0, -1],
+      [1, 0, -1],
+      [1, 0, -1]
+    ];
+    const convOut = [0, 1, 2].map(r => [0, 1, 2].map(c => {
+      let s = 0;
+      for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 3; dc++) s += convIn[r + dr][c + dc] * convK[dr][dc];
+      return s;
+    }));
+    let convStep = 0; // 0..8
+
+    function renderConv() {
+      const rr = Math.floor(convStep / 3), cc = convStep % 3;
+      const cs = 36;
+      let svg = `<svg viewBox="0 0 600 218" class="w-full max-w-[600px] block">`;
+
+      // Input 5x5 at x=12, y=28
+      svg += `<text x="102" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">输入图像（5×5）</text>`;
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const inWin = r >= rr && r < rr + 3 && c >= cc && c < cc + 3;
+          const v = convIn[r][c];
+          const fill = inWin
+            ? 'color-mix(in srgb, var(--warning) 26%, var(--card))'
+            : (v ? 'color-mix(in srgb, var(--primary) 18%, var(--card))' : 'var(--background)');
+          svg += `<rect x="${12 + c * cs}" y="${28 + r * cs}" width="${cs}" height="${cs}" fill="${fill}" stroke="var(--border)" stroke-width="1"/>`;
+          svg += `<text x="${12 + c * cs + 18}" y="${28 + r * cs + 22}" text-anchor="middle" font-size="13" font-weight="${v ? 700 : 400}" fill="var(--foreground)">${v}</text>`;
+        }
+      }
+      // Highlight sliding 3x3 window border
+      svg += `<rect x="${12 + cc * cs}" y="${28 + rr * cs}" width="${cs * 3}" height="${cs * 3}" fill="none" stroke="var(--warning)" stroke-width="3" rx="3"/>`;
+
+      // Symbol
+      svg += `<text x="218" y="124" text-anchor="middle" font-size="20" font-weight="700" fill="var(--muted-foreground)">⊙</text>`;
+
+      // Kernel 3x3 at x=242, y=64
+      svg += `<text x="296" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">卷积核（3×3）</text>`;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const v = convK[r][c];
+          svg += `<rect x="${242 + c * cs}" y="${64 + r * cs}" width="${cs}" height="${cs}" fill="color-mix(in srgb, var(--warning) 16%, var(--card))" stroke="var(--warning)" stroke-width="1.2"/>`;
+          svg += `<text x="${242 + c * cs + 18}" y="${64 + r * cs + 22}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">${v}</text>`;
+        }
+      }
+
+      // Equals
+      svg += `<text x="382" y="124" text-anchor="middle" font-size="20" font-weight="700" fill="var(--muted-foreground)">=</text>`;
+
+      // Output 3x3 at x=418, y=58 (cell 48)
+      const os = 48;
+      svg += `<text x="490" y="46" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">输出特征图（3×3）</text>`;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const idx = r * 3 + c;
+          const isCur = idx === convStep;
+          const isDone = idx <= convStep;
+          const fill = isCur
+            ? 'color-mix(in srgb, var(--success) 32%, var(--card))'
+            : (isDone ? 'color-mix(in srgb, var(--primary) 14%, var(--card))' : 'var(--background)');
+          const stroke = isCur ? 'var(--success)' : 'var(--border)';
+          svg += `<rect x="${418 + c * os}" y="${58 + r * os}" width="${os}" height="${os}" fill="${fill}" stroke="${stroke}" stroke-width="${isCur ? 2.6 : 1}"/>`;
+          svg += `<text x="${418 + c * os + 24}" y="${58 + r * os + 29}" text-anchor="middle" font-size="14" font-weight="700" fill="${isDone ? 'var(--foreground)' : 'var(--muted-foreground)'}">${isDone ? convOut[r][c] : '?'}</text>`;
+        }
+      }
+      svg += `</svg>`;
+      document.getElementById('conv-viz').innerHTML = svg;
+
+      const terms = [];
+      let sum = 0;
+      for (let dr = 0; dr < 3; dr++) {
+        for (let dc = 0; dc < 3; dc++) {
+          const a = convIn[rr + dr][cc + dc], b = convK[dr][dc];
+          terms.push(`${a}×(${b})`);
+          sum += a * b;
+        }
+      }
+      document.getElementById('conv-formula').innerHTML =
+        `当前窗口左上角 = (${rr}, ${cc}) → 输出位置 (${rr}, ${cc})：<br/>` +
+        `${terms.join(' + ')} = <strong style="color:var(--success)">${sum}</strong>`;
+      document.getElementById('conv-counter').textContent = `第 ${convStep + 1} / 9 个位置`;
+      document.getElementById('conv-prev').disabled = convStep === 0;
+      document.getElementById('conv-next').disabled = convStep === 8;
+    }
+    document.getElementById('conv-prev').addEventListener('click', () => { if (convStep > 0) { convStep--; renderConv(); } });
+    document.getElementById('conv-next').addEventListener('click', () => { if (convStep < 8) { convStep++; renderConv(); } });
+    document.getElementById('conv-reset').addEventListener('click', () => { convStep = 0; renderConv(); });
+    renderConv();
+
+    // ---------- TAB 2: Output Size Calculator (Simple explicit window listing) ----------
+    function renderSize() {
+      const N = Number(document.getElementById('sz-n').value);
+      const K = Number(document.getElementById('sz-k').value);
+      const P = Number(document.getElementById('sz-p').value);
+      const S = Number(document.getElementById('sz-s').value);
+      const C = Number(document.getElementById('sz-c').value);
+      document.getElementById('sz-n-v').textContent = N;
+      document.getElementById('sz-k-v').textContent = K;
+      document.getElementById('sz-p-v').textContent = P;
+      document.getElementById('sz-s-v').textContent = S;
+      document.getElementById('sz-c-v').textContent = C;
+
+      // Build the actual strip: [0..0, 1..N, 0..0]
+      const arr = [];
+      for (let i = 0; i < P; i++) arr.push({ label: '0', pad: true });
+      for (let i = 1; i <= N; i++) arr.push({ label: String(i), pad: false });
+      for (let i = 0; i < P; i++) arr.push({ label: '0', pad: true });
+
+      const padded = arr.length;
+      const valid = padded >= K;
+      const windows = [];
+      if (valid) {
+        for (let start = 0; start + K <= padded; start += S) {
+          windows.push(start);
+        }
+      }
+      const out = windows.length;
+      const lastEnd = out > 0 ? windows[out - 1] + K : 0;
+      const remainTail = valid ? (padded - K) % S : 0;
+
+      // Render as super readable HTML grid rows (sharp at every viewport width!)
+      const colsStyle = `grid-template-columns: repeat(${padded}, minmax(34px, 46px));`;
+      let html = `<div class="inline-block bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">`;
+
+      // Header row showing the full strip
+      html += `<div class="flex items-center gap-3">
+        <span class="w-16 shrink-0 text-right text-xs font-semibold text-[var(--muted-foreground)]">原格子</span>
+        <div class="grid gap-1" style="${colsStyle}">
+          ${arr.map(item => `
+            <div class="h-10 rounded-lg border-2 font-mono font-bold text-sm flex items-center justify-center"
+                 style="${item.pad
+                   ? 'background:color-mix(in srgb,var(--success) 14%,var(--card));border-color:var(--success);color:var(--success);'
+                   : 'background:color-mix(in srgb,var(--primary) 16%,var(--card));border-color:var(--primary);color:var(--foreground);'}">
+              ${item.label}
+            </div>`).join('')}
+        </div>
+        <span class="min-w-[136px] shrink-0 text-xs text-[var(--muted-foreground)] whitespace-nowrap">共 ${padded} 格${P > 0 ? `（含填0）` : ''}</span>
+      </div>`;
+
+      html += `<div class="border-t border-[var(--card-border)] my-1"></div>`;
+
+      if (!valid) {
+        html += `<div class="text-center text-xs font-semibold py-4" style="color:var(--error)">
+          小框要盖 ${K} 格，但一共只有 ${padded} 格，根本盖不下！请把小框调小或左右多加 0。
+        </div>`;
+      } else {
+        const showMax = Math.min(out, 10);
+        for (let wi = 0; wi < showMax; wi++) {
+          const st = windows[wi];
+          const pickedLabels = arr.slice(st, st + K).map(x => x.label).join(', ');
+          html += `<div class="flex items-center gap-3">
+            <span class="w-16 shrink-0 text-right text-xs font-semibold text-[var(--foreground)]">第 ${wi + 1} 次</span>
+            <div class="grid gap-1" style="${colsStyle}">
+              ${arr.map((item, idx) => {
+                const inside = idx >= st && idx < st + K;
+                return inside
+                  ? `<div class="h-9 rounded-md border-2 font-mono font-bold text-sm flex items-center justify-center"
+                          style="background:color-mix(in srgb,var(--warning) 28%,var(--card));border-color:var(--warning);color:var(--foreground);">${item.label}</div>`
+                  : `<div class="h-9 rounded-md border border-transparent font-mono text-xs flex items-center justify-center text-[var(--muted-foreground)] opacity-25">${item.label}</div>`;
+              }).join('')}
+            </div>
+            <span class="min-w-[136px] shrink-0 text-xs font-mono text-[var(--muted-foreground)] whitespace-nowrap">→ 算 [${pickedLabels}]</span>
+          </div>`;
+        }
+        if (out > showMax) {
+          html += `<div class="text-center text-xs text-[var(--muted-foreground)] py-1">…… 后面还有 ${out - showMax} 次，一共 ${out} 次 ……</div>`;
+        }
+        if (remainTail > 0) {
+          const tailStart = windows[out - 1] + S;
+          const tailLen = padded - tailStart;
+          const tailLabels = arr.slice(tailStart).map(x => x.label).join(', ');
+          html += `<div class="flex items-center gap-3 pt-1">
+            <span class="w-16 shrink-0 text-right text-xs font-semibold" style="color:var(--error)">盖不下</span>
+            <div class="grid gap-1" style="${colsStyle}">
+              ${arr.map((item, idx) => {
+                const isTail = idx >= tailStart;
+                return isTail
+                  ? `<div class="h-9 rounded-md border border-dashed font-mono text-xs flex items-center justify-center"
+                          style="border-color:var(--error);color:var(--error);background:color-mix(in srgb,var(--error) 10%,var(--card));">${item.label}</div>`
+                  : `<div class="h-9"></div>`;
+              }).join('')}
+            </div>
+            <span class="min-w-[136px] shrink-0 text-xs whitespace-nowrap" style="color:var(--error)">[${tailLabels}] 只有${tailLen}格，停！</span>
+          </div>`;
+        }
+      }
+      html += `</div>`;
+      document.getElementById('sz-svg').innerHTML = html;
+
+      if (valid) {
+        const raw = (padded - K) / S;
+        const floorVal = Math.floor(raw);
+        document.getElementById('sz-steps').innerHTML =
+          `数出来：一共能盖 <strong style="color:var(--warning);font-size:1.1em">${out}</strong> 次 → 这一排的输出长度就是 <strong style="color:var(--success);font-size:1.1em">${out}</strong>`;
+        document.getElementById('sz-formula').innerHTML =
+          `<strong>写成偷懒公式：</strong><code class="font-mono">⌊(${N} + 2×${P} − ${K}) ÷ ${S}⌋ + 1 = ⌊${padded - K} ÷ ${S}⌋ + 1 = ${floorVal} + 1 = <strong>${out}</strong></code>` +
+          (remainTail > 0 ? ` <span style="color:var(--error)">（除不尽的小数舍掉，正好对应上面“盖不下”那几格！）</span>` : '') +
+          `<br/><strong>扩展到二维图片 + 多个框：</strong>横着盖 <strong>${out}</strong> 次，竖着也盖 <strong>${out}</strong> 次 → 一张 <strong>${out}×${out}</strong> 的表；一共准备了 <strong>${C}</strong> 个不同的框 → 最终输出形状：<strong class="font-mono" style="color:var(--success)">${out} × ${out} × ${C}</strong>。`;
+      } else {
+        document.getElementById('sz-steps').innerHTML = `<span style="color:var(--error)">盖不下，无法输出（请减小 K 或增大 P）</span>`;
+        document.getElementById('sz-formula').innerHTML = '';
+      }
+    }
+    ['sz-n','sz-k','sz-p','sz-s','sz-c'].forEach(id => document.getElementById(id).addEventListener('input', renderSize));
+    renderSize();
+
+    // ---------- TAB 3: Pooling ----------
+    const plData = [
+      [1, 3, 2, 4],
+      [5, 6, 1, 2],
+      [7, 2, 8, 0],
+      [3, 4, 2, 6]
+    ];
+    const quadCols = ['var(--primary)', 'var(--warning)', 'var(--success)', 'var(--error)'];
+    let plMode = 'max';
+    function renderPool() {
+      const cs = 42, os = 64;
+      let svg = `<svg viewBox="0 0 460 206" class="w-full max-w-[460px] block">`;
+      svg += `<text x="104" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">输入（4×4，分 4 个 2×2 窗口）</text>`;
+      const results = [];
+      for (let qr = 0; qr < 2; qr++) {
+        for (let qc = 0; qc < 2; qc++) {
+          const qi = qr * 2 + qc;
+          const col = quadCols[qi];
+          const vals = [];
+          let maxV = -Infinity, maxPos = [0, 0];
+          for (let dr = 0; dr < 2; dr++) {
+            for (let dc = 0; dc < 2; dc++) {
+              const r = qr * 2 + dr, c = qc * 2 + dc;
+              const v = plData[r][c];
+              vals.push(v);
+              if (v > maxV) { maxV = v; maxPos = [r, c]; }
+            }
+          }
+          const avgV = vals.reduce((a, b) => a + b, 0) / 4;
+          results.push(plMode === 'max' ? maxV : avgV);
+
+          for (let dr = 0; dr < 2; dr++) {
+            for (let dc = 0; dc < 2; dc++) {
+              const r = qr * 2 + dr, c = qc * 2 + dc;
+              const isMax = plMode === 'max' && r === maxPos[0] && c === maxPos[1];
+              const fill = isMax ? `color-mix(in srgb,${col} 36%,var(--card))` : `color-mix(in srgb,${col} 11%,var(--card))`;
+              svg += `<rect x="${20 + c * cs}" y="${28 + r * cs}" width="${cs}" height="${cs}" fill="${fill}" stroke="${col}" stroke-width="${isMax ? 2.6 : 1}"/>`;
+              svg += `<text x="${20 + c * cs + 21}" y="${28 + r * cs + 26}" text-anchor="middle" font-size="14" font-weight="${isMax ? 800 : 500}" fill="var(--foreground)">${plData[r][c]}</text>`;
+            }
+          }
+        }
+      }
+      svg += `<text x="234" y="118" text-anchor="middle" font-size="20" font-weight="700" fill="var(--muted-foreground)">→</text>`;
+      svg += `<text x="344" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">输出（2×2，${plMode === 'max' ? '最大池化' : '平均池化'}）</text>`;
+      for (let qr = 0; qr < 2; qr++) {
+        for (let qc = 0; qc < 2; qc++) {
+          const qi = qr * 2 + qc;
+          const col = quadCols[qi];
+          svg += `<rect x="${280 + qc * os}" y="${48 + qr * os}" width="${os}" height="${os}" fill="color-mix(in srgb,${col} 22%,var(--card))" stroke="${col}" stroke-width="2"/>`;
+          svg += `<text x="${280 + qc * os + 32}" y="${48 + qr * os + 38}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--foreground)">${results[qi]}</text>`;
+        }
+      }
+      svg += `</svg>`;
+      document.getElementById('pl-svg').innerHTML = svg;
+      document.getElementById('pl-msg').innerHTML = plMode === 'max'
+        ? '<strong>最大池化：</strong>每个 2×2 窗口只挑<strong>最大的那个数</strong>（加粗框）→ 最强特征被留了下来，比如 <code>[1, 3, 5, 6]</code> 只留 <strong>6</strong>。'
+        : '<strong>平均池化：</strong>每个 2×2 窗口算<strong>4 个数的平均</strong> → 比如 <code>(1+3+5+6) ÷ 4 = 3.75</code>，整体更平滑。';
+      document.getElementById('pl-max').classList.toggle('btn-primary', plMode === 'max');
+      document.getElementById('pl-avg').classList.toggle('btn-primary', plMode === 'avg');
+    }
+    document.getElementById('pl-max').addEventListener('click', () => { plMode = 'max'; renderPool(); });
+    document.getElementById('pl-avg').addEventListener('click', () => { plMode = 'avg'; renderPool(); });
+    renderPool();
+
+    // ---------- TAB 4: Flatten & FC ----------
+    function renderFlat() {
+      const H = Number(document.getElementById('fl-h').value);
+      const W = Number(document.getElementById('fl-w').value);
+      const C = Number(document.getElementById('fl-c').value);
+      const total = H * W * C;
+      document.getElementById('fl-h-v').textContent = H;
+      document.getElementById('fl-w-v').textContent = W;
+      document.getElementById('fl-c-v').textContent = C;
+
+      const chCols = ['var(--primary)', 'var(--warning)', 'var(--success)', 'var(--error)', 'var(--primary)', 'var(--warning)'];
+      const cell = Math.max(12, Math.min(20, Math.floor(84 / Math.max(H, W))));
+      let svg = `<svg viewBox="0 0 600 185" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">`;
+
+      // Draw stacked channels
+      const stackShow = Math.min(C, 6);
+      const bx = 26, by = 36;
+      for (let i = stackShow - 1; i >= 0; i--) {
+        const ox = bx + i * 11, oy = by + (stackShow - 1 - i) * 7;
+        svg += `<rect x="${ox}" y="${oy}" width="${W * cell}" height="${H * cell}" fill="color-mix(in srgb,${chCols[i]} 24%,var(--card))" stroke="${chCols[i]}" stroke-width="1.5" rx="2"/>`;
+      }
+      svg += `<text x="${bx + W * cell / 2 + (stackShow - 1) * 5}" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${H}×${W}×${C} 特征图</text>`;
+
+      // Arrow 1
+      svg += `<text x="208" y="96" text-anchor="middle" font-size="18" font-weight="700" fill="var(--muted-foreground)">→</text>`;
+      svg += `<text x="208" y="114" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">展平</text>`;
+
+      // Flattened vertical vector representation
+      const showBoxes = Math.min(total, 10);
+      const bh = 12, startY = 92 - (showBoxes * bh) / 2;
+      for (let i = 0; i < showBoxes; i++) {
+        svg += `<rect x="262" y="${startY + i * bh}" width="44" height="${bh - 1}" fill="color-mix(in srgb,${chCols[i % chCols.length]} 26%,var(--card))" stroke="var(--border)" stroke-width="0.9"/>`;
+      }
+      if (total > showBoxes) {
+        svg += `<text x="284" y="${startY + showBoxes * bh + 13}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">…</text>`;
+      }
+      svg += `<text x="284" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">长度 ${total} 的一维向量</text>`;
+
+      // Dense lines to FC output
+      const outYs = [58, 126];
+      const outLabels = ['猫得分 0.85', '狗得分 0.15'];
+      for (let i = 0; i < Math.min(showBoxes, 6); i++) {
+        const y1 = startY + (i + 0.5) * (showBoxes * bh / Math.min(showBoxes, 6));
+        outYs.forEach(y2 => {
+          svg += `<line x1="306" y1="${y1}" x2="438" y2="${y2}" stroke="var(--border)" stroke-width="1"/>`;
+        });
+      }
+      outYs.forEach((y, i) => {
+        svg += `<rect x="440" y="${y - 18}" width="128" height="36" rx="10" fill="${i === 0 ? 'color-mix(in srgb,var(--success) 22%,var(--card))' : 'var(--card)'}" stroke="${i === 0 ? 'var(--success)' : 'var(--border)'}" stroke-width="1.8"/>`;
+        svg += `<text x="504" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">${outLabels[i]}</text>`;
+      });
+      svg += `<text x="504" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">全连接层输出分数</text>`;
+      svg += `</svg>`;
+
+      document.getElementById('fl-svg').innerHTML = svg;
+      document.getElementById('fl-msg').innerHTML =
+        `展平后长度 = 高 × 宽 × 通道数 = ${H} × ${W} × ${C} = <strong style="color:var(--primary)">${total}</strong>（全部排成一列，送进全连接层综合打分）。`;
+    }
+    ['fl-h','fl-w','fl-c'].forEach(id => document.getElementById(id).addEventListener('input', renderFlat));
+    renderFlat();
+  </script>
+</body>
+</html>
