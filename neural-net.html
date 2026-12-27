@@ -103,6 +103,14 @@
             <p class="text-xs text-[var(--muted-foreground)]">不管 <code class="font-mono">z</code> 多大或多小，都被压在 <strong>0 和 1 之间</strong>（常用来表示“概率”）。</p>
           </div>
         </div>
+
+        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5">
+          <div class="font-semibold">补充对比：另外两个常考激活函数</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[var(--muted-foreground)] leading-relaxed">
+            <div><strong class="text-[var(--foreground)]">Tanh（双曲正切）</strong>：输出范围 <code class="font-mono">-1 ~ 1</code>，关于 <code class="font-mono">0</code> 对称（中心化，正负均值更均衡）。</div>
+            <div><strong class="text-[var(--foreground)]">Softmax</strong>：常用于<strong>多分类输出层</strong>，把多个类别得分转成总和为 <code class="font-mono">100%</code> 的概率分布。</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -162,6 +170,21 @@
           <button class="btn btn-primary" id="ti-next">下一步</button>
           <button class="btn" id="ti-reset">重置</button>
           <span id="ti-counter" class="ml-auto text-xs font-mono text-[var(--muted-foreground)]"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1">
+            <div class="font-semibold">学习率 (Learning Rate)</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">控制每次改参数的步长：太大容易震荡不收敛，太小则收敛极慢。</p>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1">
+            <div class="font-semibold">Epoch（轮次）</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">把全部训练数据完整学一遍，就叫 1 个 Epoch。</p>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1">
+            <div class="font-semibold">Batch Size（批大小）</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">每次喂给模型多少条数据，用来算一次梯度并更新参数。</p>
+          </div>
         </div>
       </div>
     </section>

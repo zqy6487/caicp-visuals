@@ -128,6 +128,14 @@
             </div>
           </div>
         </div>
+        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">考点速记：<code class="font-mono">k</code> 值大小的影响</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            • <strong class="text-[var(--foreground)]">k 太小</strong>（如 k=1）：只看极少数最近邻居，容易受噪声/异常点干扰，导致<strong class="text-[var(--foreground)]">过拟合</strong>；<br/>
+            • <strong class="text-[var(--foreground)]">k 太大</strong>：把较远的样本也拉进来投票，分类边界变模糊，容易<strong class="text-[var(--foreground)]">欠拟合</strong>；<br/>
+            • <strong class="text-[var(--foreground)]">二分类常取奇数</strong>（如 3、5、7）：避免两类票数打平，减少平票歧义。
+          </p>
+        </div>
       </div>
     </section>
 
@@ -148,6 +156,13 @@
           <button class="btn btn-primary" id="km-next">下一步</button>
           <button class="btn" id="km-reset">重置</button>
           <span class="ml-auto text-xs text-[var(--muted-foreground)]">★ = 每组中心点（质心）</span>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">考点速记：K-means 的两个注意点</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            • <strong class="text-[var(--foreground)]">需要提前指定 k 值</strong>：算法不会自动决定分几组，常用<strong class="text-[var(--foreground)]">“肘部法则”</strong>（看簇内误差平方和随 k 增大的拐点）辅助选择；<br/>
+            • <strong class="text-[var(--foreground)]">对初始中心点和异常值敏感</strong>：初始 ★ 选得不好可能落入局部最优（工程上常多次随机初始化或用 K-means++），极端离群点也会把平均值“拉偏”。
+          </p>
         </div>
       </div>
 
@@ -174,6 +189,13 @@
         </div>
         <div id="svm-svg" class="w-full overflow-x-auto flex justify-center"></div>
         <p id="svm-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
+        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">考点速记：惩罚系数 <code class="font-mono">C</code> 与核函数（Kernel）</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            • <strong class="text-[var(--foreground)]">惩罚系数 C</strong>：控制对“分错样本”的容忍度。<strong class="text-[var(--foreground)]">C 越大</strong>，越不容忍分错，间隔变窄，容易<strong class="text-[var(--foreground)]">过拟合</strong>；C 越小，允许少量误分以换取更宽间隔。<br/>
+            • <strong class="text-[var(--foreground)]">核函数（Kernel）</strong>：当数据在低维空间里线性不可分（弯弯曲曲混在一起）时，核函数将其<strong class="text-[var(--foreground)]">映射到高维空间</strong>，使其变得线性可分（常见如 RBF 高斯核、多项式核）。
+          </p>
+        </div>
       </div>
     </section>
 
@@ -261,6 +283,13 @@
             <span class="text-[var(--muted-foreground)]">左分支 = 满足条件（&lt;）｜ 右分支 = 不满足（≥）</span>
           </div>
           <div id="dt-struct-svg" class="w-full overflow-x-auto"></div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">考点速记：常见划分指标与剪枝防过拟合</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            • <strong class="text-[var(--foreground)]">常见划分指标</strong>（决定先按哪个特征分叉）：<strong class="text-[var(--foreground)]">ID3</strong> 用<strong class="text-[var(--foreground)]">信息增益</strong>（偏向取值多的特征）、<strong class="text-[var(--foreground)]">C4.5</strong> 用<strong class="text-[var(--foreground)]">信息增益率</strong>、<strong class="text-[var(--foreground)]">CART</strong> 用<strong class="text-[var(--foreground)]">基尼系数（Gini）</strong>（既可分类也可回归）；<br/>
+            • <strong class="text-[var(--foreground)]">剪枝（Pruning）防过拟合</strong>：<strong class="text-[var(--foreground)]">预剪枝</strong>在建树过程中提前限制深度或最小样本数；<strong class="text-[var(--foreground)]">后剪枝</strong>先长成完整大树再自底向上剪掉增益不大的分支（通常泛化更稳）。
+          </p>
         </div>
       </div>
     </section>

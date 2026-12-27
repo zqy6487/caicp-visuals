@@ -59,6 +59,24 @@
           </div>
           <div id="by-msg" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
         </div>
+
+        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-2">
+          <div class="font-semibold text-[var(--foreground)]">CAICP 考点速记：把 1000 人树对应到贝叶斯公式三要素</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[var(--muted-foreground)] leading-relaxed">
+            <div>
+              <strong class="text-[var(--primary)]">先验概率 <code class="font-mono">P(患病)</code></strong><br />
+              还没检测前的发病率（对应第一层分叉“真有病”比例）
+            </div>
+            <div>
+              <strong class="text-[var(--success)]">似然度 <code class="font-mono">P(阳性|患病)</code></strong><br />
+              真有病时检出阳性的灵敏度（对应第二层“真阳性”比例）
+            </div>
+            <div>
+              <strong class="text-[var(--foreground)]">后验概率 <code class="font-mono">P(患病|阳性)</code></strong><br />
+              拿到阳性报告后真正患病的概率（对应上方结果栏的真有病占比）
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -96,6 +114,12 @@
         <div class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2 text-[var(--muted-foreground)]">
           <strong class="text-[var(--foreground)]">对比两句里的“它”：</strong>
           句子 1 里“它”主要盯住<strong>猫</strong>（睡着了）；句子 2 里“它”主要盯住<strong>球</strong>（滚进草丛）——这就是靠 <strong>Q 找 K 算权重、再混 V</strong> 读懂上下文的！
+        </div>
+
+        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+          <div class="font-semibold text-[var(--foreground)]">Transformer 注意力两个高频考点</div>
+          <div><strong class="text-[var(--foreground)]">① 为什么点积后要除以 <code class="font-mono">√d_k</code>？</strong>防止维度大时点积结果过大，导致 Softmax 进入梯度极小的饱和区。</div>
+          <div><strong class="text-[var(--foreground)]">② 自注意力（Self-Attention）的优势：</strong>可并行计算且直接连结任意距离的词，解决 RNN 串行慢、长距离遗忘的问题。</div>
         </div>
       </div>
     </section>

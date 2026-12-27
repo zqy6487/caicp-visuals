@@ -103,6 +103,10 @@
         <!-- Big simple answer + formula -->
         <div id="sz-steps" class="text-sm font-semibold bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-4 py-3 text-center"></div>
         <div id="sz-formula" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5 leading-relaxed"></div>
+        <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-1 leading-relaxed">
+          <div class="font-semibold text-[var(--primary)]">Padding 与 Stride 的核心作用</div>
+          <p class="text-[var(--muted-foreground)]">Padding（填充，常用补 0）可保持输出尺寸不变并防止边缘像素信息丢失；Stride（步长）越大，输出特征图越小、计算越快，但可能跳过细节。</p>
+        </div>
       </div>
     </section>
 
@@ -121,6 +125,9 @@
         </div>
         <div id="pl-svg" class="w-full overflow-x-auto flex justify-center"></div>
         <p id="pl-msg" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></p>
+        <div class="bg-[var(--background)] border border-[var(--warning)] rounded-xl p-3 text-xs leading-relaxed">
+          <strong class="text-[var(--warning)]">高频考点：池化层没有可学习参数（权重）</strong>——它只是机械地取最大值或平均值，不参与反向传播更新权重；而卷积层和全连接层才有可学习参数。
+        </div>
       </div>
     </section>
 

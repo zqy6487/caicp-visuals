@@ -24,6 +24,24 @@
     .bar-box {
       transition: all 0.25s ease;
     }
+    .cheat-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .cheat-table th,
+    .cheat-table td {
+      text-align: left;
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+    .cheat-table th {
+      color: var(--muted-foreground);
+      font-weight: 600;
+    }
+    .cheat-table tr:last-child td {
+      border-bottom: none;
+    }
   </style>
 </head>
 <body>
@@ -148,6 +166,58 @@
           </div>
         </div>
       </div>
+
+      <!-- Sorting Cheat Sheet -->
+      <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-2">
+        <div class="font-semibold text-[var(--foreground)]">常见排序算法考前速查表</div>
+        <div class="overflow-x-auto">
+          <table class="cheat-table">
+            <thead>
+              <tr>
+                <th>算法</th>
+                <th>平均时间复杂度</th>
+                <th>最坏时间复杂度</th>
+                <th>空间复杂度</th>
+                <th>稳定性</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-medium text-[var(--foreground)]">冒泡排序</td>
+                <td class="font-mono">O(n²)</td>
+                <td class="font-mono">O(n²)</td>
+                <td class="font-mono">O(1)</td>
+                <td><span class="text-[var(--success)] font-medium">稳定</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium text-[var(--foreground)]">选择排序</td>
+                <td class="font-mono">O(n²)</td>
+                <td class="font-mono">O(n²)</td>
+                <td class="font-mono">O(1)</td>
+                <td><span class="text-[var(--error)] font-medium">不稳定</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium text-[var(--foreground)]">插入排序</td>
+                <td class="font-mono">O(n²)</td>
+                <td class="font-mono">O(n²)</td>
+                <td class="font-mono">O(1)</td>
+                <td><span class="text-[var(--success)] font-medium">稳定</span></td>
+              </tr>
+              <tr>
+                <td class="font-medium text-[var(--foreground)]">快速排序</td>
+                <td class="font-mono">O(n log n)</td>
+                <td class="font-mono">O(n²)</td>
+                <td class="font-mono">O(log n)</td>
+                <td><span class="text-[var(--error)] font-medium">不稳定</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">
+          <strong class="text-[var(--foreground)]">多条件排序为什么依赖稳定性？</strong>
+          若分步排序（先按次要条件排、再按主要条件排），只有<strong class="text-[var(--foreground)]">稳定</strong>的排序才能在主要条件相同时保留次要条件的先后顺序（Python 内置排序即为稳定排序）。
+        </p>
+      </div>
     </section>
 
     <!-- TAB 3: Multi-key Sort -->
@@ -259,6 +329,25 @@
           <span class="pill-legend mr-3"><span class="dot" style="background:var(--primary)"></span>已发现 / 排队中</span>
           <span class="pill-legend mr-3"><span class="dot" style="background:var(--warning)"></span>当前所在点</span>
           <span class="pill-legend"><span class="dot" style="background:var(--success)"></span>已完成扩展</span>
+        </div>
+      </div>
+
+      <!-- DFS vs BFS Takeaway -->
+      <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 text-xs space-y-2">
+        <div class="font-semibold text-[var(--foreground)]">DFS vs BFS 核心区别</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">DFS（深度优先）</div>
+            <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">数据结构：</strong>栈 / 递归</div>
+            <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">核心特点：</strong>一条路走到底，撞墙再回溯</div>
+            <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">典型用途：</strong>找所有路径、拓扑排序</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">BFS（广度优先）</div>
+            <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">数据结构：</strong>队列（先进先出）</div>
+            <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">核心特点：</strong>一层层向外扩散</div>
+            <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">典型用途：</strong>无权图最短路径、层序遍历</div>
+          </div>
         </div>
       </div>
     </section>
