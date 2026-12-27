@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>机器学习模型示意图合集</title>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="nav.js" defer></script>
+<style>
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tab-btn {
+      padding: 0.5rem 0.875rem;
+      border-radius: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      color: var(--muted-foreground);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+    .tab-btn.active { color: var(--primary-foreground); background: var(--primary); }
+    svg text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="site-nav" data-active="ml-models"></div>
+  <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
+    <header class="space-y-1">
+      <h1 class="text-lg font-semibold tracking-tight">机器学习模型示意图合集（零基础可互动）</h1>
+      <p class="text-xs text-[var(--muted-foreground)]">先看懂“模型要回答什么问题”，再拖动滑块或点按钮亲手试一试。</p>
+    </header>
+
+    <nav class="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)]">
+      <button class="tab-btn active" data-tab="overview">1. 回归 / 分类 / 聚类</button>
+      <button class="tab-btn" data-tab="knn">2. KNN 近邻法</button>
+      <button class="tab-btn" data-tab="kmeans">3. K-means 聚类</button>
+      <button class="tab-btn" data-tab="svm">4. 支持向量机 SVM</button>
+      <button class="tab-btn" data-tab="tree">5. 决策树</button>
+    </nav>
+
+    <!-- TAB 1: Regression / Classification / Clustering -->
+    <section id="panel-overview" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Regression -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 flex flex-col">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">回归（预测一个连续数）</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">例：根据气温预测用电量（128.5 度）</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--primary)] text-[var(--primary)] shrink-0">有标签</span>
+          </div>
+          <div id="ov-reg-svg" class="w-full"></div>
+          <div class="flex gap-1.5 pt-1 mt-auto">
+            <button class="btn btn-primary flex-1" id="ov-reg-lin">线性（直线）</button>
+            <button class="btn flex-1" id="ov-reg-poly">多项式（曲线 x², x³）</button>
+          </div>
+        </div>
+
+        <!-- Classification -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 flex flex-col">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">分类（从类别里挑一个）</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">例：判断设备 0=正常 / 1=异常</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--primary)] text-[var(--primary)] shrink-0">有标签</span>
+          </div>
+          <div id="ov-cls-svg" class="w-full"></div>
+          <div class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5 text-[var(--muted-foreground)] mt-auto">
+            <strong class="text-[var(--foreground)]">高频坑：</strong>用 <code class="font-mono">0</code> 和 <code class="font-mono">1</code> 表示“正常/异常”时，依然是<strong>分类</strong>，不是回归！
+          </div>
+        </div>
+
+        <!-- Clustering -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 flex flex-col">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">聚类（没标签，自己抱团）</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">例：按消费习惯把顾客自动分成几群</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--warning)] text-[var(--warning)] shrink-0">无标签</span>
+          </div>
+          <div id="ov-clu-svg" class="w-full"></div>
+          <div class="flex items-center gap-2 pt-1 mt-auto">
+            <button class="btn btn-primary flex-1" id="ov-clu-toggle">看分组结果</button>
+          </div>
+          <div id="ov-clu-note" class="text-xs text-[var(--muted-foreground)]">点按钮看看怎么从“无标签灰点”变成 3 组。</div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-xs text-[var(--muted-foreground)]">
+        <strong class="text-[var(--foreground)]">一眼判断题目属于哪一类：</strong>
+        目标有答案、答案是<strong>数量/温度/价格</strong> → <strong>回归</strong>；
+        目标有答案、答案是<strong>类别（哪怕编码成 0/1）</strong> → <strong>分类</strong>；
+        目标<strong>根本没给答案标签</strong>，让你找相似人群 → <strong>聚类</strong>（分出来的 0/1/2 号只是代号，必须看组内特征才知道它代表什么人群）。
+      </div>
+    </section>
+
+    <!-- TAB 2: KNN -->
+    <section id="panel-knn" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">KNN 近邻法：<code class="font-mono">k</code> = 找最近的几个带标签邻居</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">“近朱者赤，近墨者黑”——拖滑块换 <code class="font-mono">k</code>，看 ★ 预测结果怎么跟着变！</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+              k =
+              <input id="knn-k" type="range" min="1" max="7" step="2" value="3" class="accent-[var(--primary)] w-24" />
+              <span id="knn-k-val" class="font-mono font-semibold text-[var(--foreground)] w-4">3</span>
+            </label>
+            <div class="flex gap-1">
+              <button class="btn btn-primary" id="knn-mode-cls">分类（投票）</button>
+              <button class="btn" id="knn-mode-reg">回归（求平均）</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
+          <div id="knn-svg" class="md:col-span-3 w-full overflow-x-auto flex justify-center"></div>
+          <div class="md:col-span-2 space-y-3 text-xs">
+            <div id="knn-result" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 leading-relaxed"></div>
+            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-2">
+              <div class="font-semibold text-[var(--foreground)]">为什么“量纲会影响距离”？</div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed">
+                假设比两个人像不像：<br/>
+                • 身高差：<code class="font-mono">1.80 - 1.60 = 0.2 米</code><br/>
+                • 年收入差：<code class="font-mono">80000 - 50000 = 30000 元</code><br/>
+                算距离时，<strong class="text-[var(--error)]">30000</strong> 把 <strong class="text-[var(--foreground)]">0.2</strong> 完全淹没了！所以用 KNN 前通常要把特征缩放到差不多大小（归一化 / 标准化）。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: K-means -->
+    <section id="panel-kmeans" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">K-means 聚类：<code class="font-mono">k</code> = 分成几组（这里 k = 3）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">反复做两件事：<strong>① 每个点投奔最近的中心 ★</strong> → <strong>② 每个 ★ 挪到本组平均值</strong></p>
+          </div>
+          <span id="km-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"></span>
+        </div>
+        <div id="km-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <p id="km-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="btn" id="km-prev">上一步</button>
+          <button class="btn btn-primary" id="km-next">下一步</button>
+          <button class="btn" id="km-reset">重置</button>
+          <span class="ml-auto text-xs text-[var(--muted-foreground)]">★ = 每组中心点（质心）</span>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-xs text-[var(--muted-foreground)]">
+        <strong class="text-[var(--foreground)]">考试最爱混着考：</strong>
+        <code class="font-mono text-[var(--foreground)]">KNN</code> 里的 <strong>k</strong> = 找几个<strong>邻居</strong>（有标签，做分类/回归）；
+        <code class="font-mono text-[var(--foreground)]">K-means</code> 里的 <strong>k</strong> = 分成几个<strong>组</strong>（没标签，做聚类）。
+      </div>
+    </section>
+
+    <!-- TAB 4: SVM -->
+    <section id="panel-svm" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">支持向量机 SVM：找一条“留白最宽”的分界线</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">两条线都能分开红蓝点，SVM 挑<strong>离最近样本最远、最稳妥</strong>的那一条！</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button class="btn" id="svm-narrow">普通窄边界（贴太近）</button>
+            <button class="btn btn-primary" id="svm-wide">SVM 最宽间隔</button>
+            <button class="btn" id="svm-test">放一个新点预测</button>
+          </div>
+        </div>
+        <div id="svm-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <p id="svm-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2"></p>
+      </div>
+    </section>
+
+    <!-- TAB 5: Decision Tree -->
+    <section id="panel-tree" class="tab-panel hidden space-y-4">
+      <!-- Part A: Interactive tree walkthrough -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">① 决策树怎么预测：从根节点一问一答走到叶节点</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">点下面 3 个条件，看高亮路径怎么决定“今天去不去公园玩”</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button class="btn btn-primary" id="dt-rain">下雨吗：没下</button>
+            <button class="btn btn-primary" id="dt-temp">温度 ≥ 20°C：是</button>
+            <button class="btn" id="dt-wind">大风吗：小风</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
+          <div id="dt-svg" class="md:col-span-3 w-full overflow-x-auto flex justify-center"></div>
+          <p id="dt-msg" class="md:col-span-2 text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-3"></p>
+        </div>
+      </div>
+
+      <!-- Part B: Detailed Decision Tree Overfitting Lab -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold">② 决策树深度与过拟合详解（真实切分演示）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">底层真实规律很简单：<strong>右上角是蓝类，其余 L 形区域是红类</strong>；但训练数据里混进了 <strong>3 个标错的偶然噪点（虚线圈）</strong>。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button class="btn" data-depth="1">深度 1（欠拟合）</button>
+            <button class="btn btn-primary" data-depth="2">深度 2（刚好）</button>
+            <button class="btn" data-depth="3">深度 3（偏细）</button>
+            <button class="btn" data-depth="4">深度 4（过拟合）</button>
+            <button class="btn" id="dt-toggle-test">隐藏测试集新点</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Left: 2D partitioned scatter plot -->
+          <div class="lg:col-span-6 space-y-2">
+            <div class="text-xs font-medium text-[var(--foreground)]">二维划分区域图（背景色 = 树学出来的预测区域）</div>
+            <div id="dt-depth-svg" class="w-full overflow-x-auto"></div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)]">
+              <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:var(--error)"></span>训练红点</span>
+              <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:var(--primary)"></span>训练蓝点</span>
+              <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full border border-dashed border-[var(--foreground)]"></span>偶然噪点(3个)</span>
+              <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rotate-45 border border-[var(--foreground)]" style="background:var(--card)"></span>测试新点(12个)</span>
+              <span class="inline-flex items-center gap-1"><span class="font-bold" style="color:var(--warning)">×</span>被误判的新点</span>
+            </div>
+          </div>
+
+          <!-- Right: Metrics + Accuracy curve + Explanation -->
+          <div class="lg:col-span-6 space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-2">
+                <div class="text-[var(--muted-foreground)]">叶节点数</div>
+                <div id="dt-stat-leaves" class="text-sm sm:text-base font-mono font-semibold tabular-nums mt-0.5"></div>
+              </div>
+              <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-2">
+                <div class="text-[var(--muted-foreground)]">训练集准确率</div>
+                <div id="dt-stat-train" class="text-sm sm:text-base font-mono font-semibold tabular-nums mt-0.5"></div>
+              </div>
+              <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-2.5 py-2">
+                <div class="text-[var(--muted-foreground)]">新数据（测试）</div>
+                <div id="dt-stat-test" class="text-sm sm:text-base font-mono font-semibold tabular-nums mt-0.5"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-xs font-medium text-[var(--foreground)]">深度 vs 准确率（过拟合经典“剪刀差”）</div>
+              <div id="dt-curve-svg" class="w-full overflow-x-auto"></div>
+            </div>
+
+            <p id="dt-depth-msg" class="text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Bottom: Real fitted decision tree diagram -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-medium text-[var(--foreground)]">对应的真实树结构（越深分支越多，橙框 = 只装了 1 个点的“死记硬背叶”）</span>
+            <span class="text-[var(--muted-foreground)]">左分支 = 满足条件（&lt;）｜ 右分支 = 不满足（≥）</span>
+          </div>
+          <div id="dt-struct-svg" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + t));
+      });
+    });
+
+    // ---------- TAB 1: Overview ----------
+    const regPts = [
+      [25, 118], [45, 98], [68, 72], [95, 58], [125, 55], [155, 68], [182, 92], [205, 122]
+    ];
+    let regMode = 'lin';
+    function renderOvReg() {
+      let curve = regMode === 'lin'
+        ? `<line x1="16" y1="90" x2="216" y2="82" stroke="var(--primary)" stroke-width="2.5"/>`
+        : `<path d="M 16 128 Q 112 -18 214 134" fill="none" stroke="var(--primary)" stroke-width="2.5"/>`;
+      const pts = regPts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--chart-2, var(--success))"/>`).join('');
+      const lbl = regMode === 'lin' ? '直线拟合：抓不住弯曲趋势' : '曲线拟合：贴合先升后降的趋势';
+      document.getElementById('ov-reg-svg').innerHTML = `
+        <svg viewBox="0 0 230 155" class="w-full block bg-[var(--background)] rounded-lg border border-[var(--card-border)]">
+          <line x1="16" y1="138" x2="218" y2="138" stroke="var(--border)" stroke-width="1.5"/>
+          <line x1="16" y1="14" x2="16" y2="138" stroke="var(--border)" stroke-width="1.5"/>
+          ${curve}${pts}
+          <text x="115" y="151" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${lbl}</text>
+        </svg>`;
+      document.getElementById('ov-reg-lin').classList.toggle('btn-primary', regMode === 'lin');
+      document.getElementById('ov-reg-poly').classList.toggle('btn-primary', regMode === 'poly');
+    }
+    document.getElementById('ov-reg-lin').addEventListener('click', () => { regMode = 'lin'; renderOvReg(); });
+    document.getElementById('ov-reg-poly').addEventListener('click', () => { regMode = 'poly'; renderOvReg(); });
+    renderOvReg();
+
+    // Classification SVG
+    document.getElementById('ov-cls-svg').innerHTML = `
+      <svg viewBox="0 0 230 155" class="w-full block bg-[var(--background)] rounded-lg border border-[var(--card-border)]">
+        <line x1="35" y1="132" x2="195" y2="18" stroke="var(--primary)" stroke-width="2" stroke-dasharray="5 4"/>
+        ${[[45,45],[65,30],[85,55],[58,78],[95,38]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="var(--success)"/>`).join('')}
+        ${[[145,112],[170,95],[188,120],[158,75],[128,122]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="var(--error)"/>`).join('')}
+        <text x="48" y="102" font-size="12" font-weight="600" fill="var(--success)">0 = 正常</text>
+        <text x="148" y="60" font-size="12" font-weight="600" fill="var(--error)">1 = 异常</text>
+        <text x="115" y="149" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">新点落哪侧就判哪一类</text>
+      </svg>`;
+
+    // Clustering SVG
+    let cluGrouped = false;
+    const cluData = [
+      { pts: [[48,42],[64,58],[74,38]], c: 'var(--primary)', label: '组 0', lx: 60, ly: 24 },
+      { pts: [[160,46],[178,36],[184,62]], c: 'var(--warning)', label: '组 1', lx: 174, ly: 24 },
+      { pts: [[102,110],[122,122],[138,104]], c: 'var(--success)', label: '组 2', lx: 120, ly: 140 }
+    ];
+    function renderOvClu() {
+      let body = '';
+      cluData.forEach(g => {
+        if (cluGrouped) {
+          const cx = g.pts.reduce((s, p) => s + p[0], 0) / g.pts.length;
+          const cy = g.pts.reduce((s, p) => s + p[1], 0) / g.pts.length;
+          body += `<circle cx="${cx}" cy="${cy}" r="28" fill="none" stroke="${g.c}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+          body += `<text x="${g.lx}" y="${g.ly}" text-anchor="middle" font-size="12" font-weight="600" fill="${g.c}">${g.label}</text>`;
+        }
+        g.pts.forEach(([x, y]) => {
+          body += `<circle cx="${x}" cy="${y}" r="5.5" fill="${cluGrouped ? g.c : 'var(--muted-foreground)'}" opacity="${cluGrouped ? 1 : 0.65}"/>`;
+        });
+      });
+      document.getElementById('ov-clu-svg').innerHTML = `
+        <svg viewBox="0 0 230 155" class="w-full block bg-[var(--background)] rounded-lg border border-[var(--card-border)]">${body}</svg>`;
+      document.getElementById('ov-clu-toggle').textContent = cluGrouped ? '还原成无标签灰点' : '看分组结果';
+      document.getElementById('ov-clu-note').textContent = cluGrouped
+        ? '组 0/1/2 只是编号，没有预设含义，要看每组的特征再起名。'
+        : '点按钮看看怎么从“无标签灰点”变成 3 组。';
+    }
+    document.getElementById('ov-clu-toggle').addEventListener('click', () => { cluGrouped = !cluGrouped; renderOvClu(); });
+    renderOvClu();
+
+    // ---------- TAB 2: KNN ----------
+    const knnCenter = { x: 190, y: 120 };
+    const knnPts = [
+      { id: 1, x: 190 + 20, y: 120 - 16, cls: 'B', val: 20 },  // r≈25.6
+      { id: 2, x: 190 - 34, y: 120 - 24, cls: 'R', val: 65 },  // r≈41.6
+      { id: 3, x: 190 - 24, y: 120 + 42, cls: 'R', val: 72 },  // r≈48.4
+      { id: 4, x: 190 + 60, y: 120 + 32, cls: 'B', val: 30 },  // r≈68.0
+      { id: 5, x: 190 + 28, y: 120 + 69, cls: 'B', val: 25 },  // r≈74.5
+      { id: 6, x: 190 - 88, y: 120 + 26, cls: 'R', val: 80 },  // r≈91.8
+      { id: 7, x: 190 - 44, y: 120 - 86, cls: 'R', val: 68 },  // r≈96.6
+      { id: 8, x: 190 + 106, y: 120 - 48, cls: 'B', val: 35 }, // r≈116.4
+      { id: 9, x: 190 - 122, y: 120 - 32, cls: 'R', val: 75 }  // r≈126.1
+    ].map(p => ({ ...p, dist: Math.hypot(p.x - knnCenter.x, p.y - knnCenter.y) }))
+     .sort((a, b) => a.dist - b.dist);
+
+    let knnMode = 'cls';
+    const knnSlider = document.getElementById('knn-k');
+    function renderKnn() {
+      const k = Number(knnSlider.value);
+      document.getElementById('knn-k-val').textContent = k;
+      const picked = knnPts.slice(0, k);
+      const radius = picked[picked.length - 1].dist + 10;
+
+      let svg = `<svg viewBox="0 0 380 245" class="w-full max-w-[380px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">`;
+      svg += `<circle cx="${knnCenter.x}" cy="${knnCenter.y}" r="${radius}" fill="color-mix(in srgb, var(--primary) 10%, transparent)" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      picked.forEach(p => {
+        svg += `<line x1="${knnCenter.x}" y1="${knnCenter.y}" x2="${p.x}" y2="${p.y}" stroke="var(--muted-foreground)" stroke-width="1.3" stroke-dasharray="3 2"/>`;
+      });
+      knnPts.forEach((p, idx) => {
+        const isPick = idx < k;
+        const fill = p.cls === 'R' ? 'var(--error)' : 'var(--primary)';
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="${isPick ? 9 : 7}" fill="${fill}" opacity="${isPick ? 1 : 0.45}" stroke="${isPick ? 'var(--foreground)' : 'none'}" stroke-width="1.8"/>`;
+        if (knnMode === 'reg') {
+          svg += `<text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="12" fill="var(--foreground)" opacity="${isPick ? 1 : 0.5}">${p.val}</text>`;
+        }
+      });
+      // Test star point
+      svg += `<circle cx="${knnCenter.x}" cy="${knnCenter.y}" r="11" fill="var(--warning)" stroke="var(--foreground)" stroke-width="2"/>`;
+      svg += `<text x="${knnCenter.x}" y="${knnCenter.y + 4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">?</text>`;
+      svg += `</svg>`;
+      document.getElementById('knn-svg').innerHTML = svg;
+
+      const rCount = picked.filter(p => p.cls === 'R').length;
+      const bCount = k - rCount;
+      const avg = (picked.reduce((s, p) => s + p.val, 0) / k).toFixed(1);
+      if (knnMode === 'cls') {
+        const winner = rCount > bCount ? '<strong style="color:var(--error)">红类</strong>' : '<strong style="color:var(--primary)">蓝类</strong>';
+        document.getElementById('knn-result').innerHTML = `
+          <div class="font-semibold mb-1">当前 k = ${k}（分类：按标签投票）</div>
+          圈内最近的 ${k} 个邻居中：<br/>
+          • <span style="color:var(--error)">●</span> 红类：<strong>${rCount} 票</strong><br/>
+          • <span style="color:var(--primary)">●</span> 蓝类：<strong>${bCount} 票</strong><br/>
+          → 少数服从多数，预测新点 <strong>?</strong> 为 ${winner}！<br/>
+          <span class="text-[var(--muted-foreground)]">（试试把 k 从 1 拖到 3、5、7，结果会跟着反转！）</span>`;
+      } else {
+        document.getElementById('knn-result').innerHTML = `
+          <div class="font-semibold mb-1">当前 k = ${k}（回归：取平均值）</div>
+          圈内 ${k} 个邻居的数值：<br/>
+          <code class="font-mono">[${picked.map(p => p.val).join(', ')}]</code><br/>
+          → 平均值 = <strong>${avg}</strong>，这就是新点 <strong>?</strong> 的预测值！`;
+      }
+      document.getElementById('knn-mode-cls').classList.toggle('btn-primary', knnMode === 'cls');
+      document.getElementById('knn-mode-reg').classList.toggle('btn-primary', knnMode === 'reg');
+    }
+    knnSlider.addEventListener('input', renderKnn);
+    document.getElementById('knn-mode-cls').addEventListener('click', () => { knnMode = 'cls'; renderKnn(); });
+    document.getElementById('knn-mode-reg').addEventListener('click', () => { knnMode = 'reg'; renderKnn(); });
+    renderKnn();
+
+    // ---------- TAB 3: K-means ----------
+    const kmPts = [
+      [55, 62], [75, 92], [96, 60], [102, 98],
+      [270, 56], [302, 86], [322, 58], [286, 102],
+      [165, 174], [195, 200], [220, 172], [184, 148]
+    ];
+    const kmColors = ['var(--primary)', 'var(--warning)', 'var(--success)'];
+    const kmSteps = (() => {
+      let centers = [[145, 112], [235, 102], [192, 206]];
+      const steps = [{ centers: centers.map(c => [...c]), prevCenters: null, assign: null, msg: '第 0 步：全是无标签灰点。随机摆上 3 个中心点 ★。' }];
+      for (let round = 1; round <= 5; round++) {
+        const assign = kmPts.map(([x, y]) => {
+          let best = 0, bestD = Infinity;
+          centers.forEach(([cx, cy], ci) => {
+            const d = (x - cx) ** 2 + (y - cy) ** 2;
+            if (d < bestD) { bestD = d; best = ci; }
+          });
+          return best;
+        });
+        const prevAssign = steps[steps.length - 1].assign;
+        steps.push({ centers: centers.map(c => [...c]), prevCenters: null, assign, msg: `第 ${round} 轮・分配：每个点计算到 3 个 ★ 的距离，归入最近的那个颜色组。` });
+        const newCenters = centers.map((old, ci) => {
+          const members = kmPts.filter((_, i) => assign[i] === ci);
+          if (!members.length) return [...old];
+          const mx = members.reduce((s, p) => s + p[0], 0) / members.length;
+          const my = members.reduce((s, p) => s + p[1], 0) / members.length;
+          return [Math.round(mx), Math.round(my)];
+        });
+        const moved = newCenters.some((c, i) => Math.abs(c[0] - centers[i][0]) > 0.5 || Math.abs(c[1] - centers[i][1]) > 0.5);
+        steps.push({
+          centers: newCenters.map(c => [...c]),
+          prevCenters: centers.map(c => [...c]),
+          assign,
+          msg: moved
+            ? `第 ${round} 轮・更新：把每个 ★ 挪到本组所有点的平均值位置（虚线箭头表示移动）。`
+            : `第 ${round} 轮・停止：中心点不再移动，分组已经稳定，满足停止条件！`
+        });
+        centers = newCenters;
+        if (!moved) break;
+        if (prevAssign && assign.every((a, i) => a === prevAssign[i]) && !moved) break;
+      }
+      return steps;
+    })();
+
+    let kmIdx = 0;
+    function starPath(cx, cy, r) {
+      let d = '';
+      for (let i = 0; i < 10; i++) {
+        const ang = (Math.PI / 5) * i - Math.PI / 2;
+        const rad = i % 2 === 0 ? r : r * 0.45;
+        const x = cx + rad * Math.cos(ang);
+        const y = cy + rad * Math.sin(ang);
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }
+      return d + 'Z';
+    }
+    function renderKm() {
+      const s = kmSteps[kmIdx];
+      document.getElementById('km-counter').textContent = `第 ${kmIdx + 1} / ${kmSteps.length} 步`;
+      document.getElementById('km-prev').disabled = kmIdx === 0;
+      document.getElementById('km-next').disabled = kmIdx === kmSteps.length - 1;
+      let svg = `<svg viewBox="0 0 380 232" class="w-full max-w-[380px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">`;
+      if (s.assign) {
+        kmPts.forEach(([x, y], i) => {
+          const ci = s.assign[i];
+          const [cx, cy] = s.centers[ci];
+          svg += `<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="${kmColors[ci]}" stroke-width="1.1" opacity="0.45"/>`;
+        });
+      }
+      if (s.prevCenters) {
+        s.prevCenters.forEach(([px, py], ci) => {
+          const [nx, ny] = s.centers[ci];
+          if (Math.hypot(nx - px, ny - py) > 2) {
+            svg += `<line x1="${px}" y1="${py}" x2="${nx}" y2="${ny}" stroke="${kmColors[ci]}" stroke-width="2" stroke-dasharray="4 2"/>`;
+            svg += `<circle cx="${px}" cy="${py}" r="5" fill="none" stroke="${kmColors[ci]}" stroke-width="1.5" opacity="0.5"/>`;
+          }
+        });
+      }
+      kmPts.forEach(([x, y], i) => {
+        const fill = s.assign ? kmColors[s.assign[i]] : 'var(--muted-foreground)';
+        svg += `<circle cx="${x}" cy="${y}" r="6" fill="${fill}" opacity="${s.assign ? 1 : 0.7}"/>`;
+      });
+      s.centers.forEach(([cx, cy], ci) => {
+        svg += `<path d="${starPath(cx, cy, 12)}" fill="${kmColors[ci]}" stroke="var(--foreground)" stroke-width="1.6"/>`;
+      });
+      svg += `</svg>`;
+      document.getElementById('km-svg').innerHTML = svg;
+      document.getElementById('km-msg').textContent = s.msg;
+    }
+    document.getElementById('km-prev').addEventListener('click', () => { if (kmIdx > 0) { kmIdx--; renderKm(); } });
+    document.getElementById('km-next').addEventListener('click', () => { if (kmIdx < kmSteps.length - 1) { kmIdx++; renderKm(); } });
+    document.getElementById('km-reset').addEventListener('click', () => { kmIdx = 0; renderKm(); });
+    renderKm();
+
+    // ---------- TAB 4: SVM ----------
+    const svmRed = [[80,110],[105,160],[65,55],[140,185],[120,90],[180,150]]; // SVs: (120,90), (180,150) => x-y=30
+    const svmBlue = [[255,65],[310,115],[345,75],[325,175],[210,80],[270,140]]; // SVs: (210,80), (270,140) => x-y=130
+    let svmWide = true;
+    let svmNewPt = null;
+    const testPts = [[165, 110], [235, 128], [188, 92], [202, 160]];
+    let testPtr = 0;
+
+    function renderSvm() {
+      let svg = `<svg viewBox="0 0 420 228" class="w-full max-w-[460px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">`;
+      if (svmWide) {
+        // Optimal: y = x - 80, margins x-y=30 and x-y=130
+        svg += `<polygon points="30,0 130,0 358,228 258,228" fill="color-mix(in srgb, var(--primary) 10%, transparent)"/>`;
+        svg += `<line x1="30" y1="0" x2="258" y2="228" stroke="var(--error)" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+        svg += `<line x1="130" y1="0" x2="358" y2="228" stroke="var(--primary)" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+        svg += `<line x1="80" y1="0" x2="308" y2="228" stroke="var(--foreground)" stroke-width="2.5"/>`;
+        // Margin width arrow between (120,90) on x-y=30 and (170,40) on x-y=130
+        svg += `<line x1="120" y1="90" x2="170" y2="40" stroke="var(--success)" stroke-width="2"/>`;
+        svg += `<text x="150" y="54" font-size="12" font-weight="600" fill="var(--success)">最大间隔</text>`;
+      } else {
+        // Narrow boundary: x - y = 50 tilted? Let's use y = 2.0*x - 240:
+        // Check Red: (120,90)->2*120-240=0<90(L), (180,150)->120<150(L)
+        // Check Blue: (210,80)->180>80(R), (270,140)->300>140(R), (325,175)->410>175(R)
+        // Close to (180,150) & (210,80)! Very narrow!
+        svg += `<line x1="120" y1="0" x2="234" y2="228" stroke="var(--foreground)" stroke-width="2.5"/>`;
+        svg += `<circle cx="180" cy="150" r="14" fill="none" stroke="var(--warning)" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+        svg += `<text x="200" y="198" font-size="12" font-weight="600" fill="var(--warning)">贴得太近，容易误判！</text>`;
+      }
+      svmRed.forEach(([x, y], i) => {
+        const isSV = svmWide && i >= 4;
+        svg += `<circle cx="${x}" cy="${y}" r="7" fill="var(--error)" stroke="${isSV ? 'var(--foreground)' : 'none'}" stroke-width="2.2"/>`;
+      });
+      svmBlue.forEach(([x, y], i) => {
+        const isSV = svmWide && i >= 4;
+        svg += `<circle cx="${x}" cy="${y}" r="7" fill="var(--primary)" stroke="${isSV ? 'var(--foreground)' : 'none'}" stroke-width="2.2"/>`;
+      });
+      if (svmNewPt) {
+        const [nx, ny] = svmNewPt;
+        svg += `<circle cx="${nx}" cy="${ny}" r="9" fill="var(--warning)" stroke="var(--foreground)" stroke-width="2"/>`;
+        svg += `<text x="${nx}" y="${ny + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">?</text>`;
+      }
+      svg += `</svg>`;
+      document.getElementById('svm-svg').innerHTML = svg;
+
+      let msg = svmWide
+        ? '黑框圈出的 4 个点正好压在虚线上，叫做<strong>“支持向量”</strong>——就像撑开这条最宽马路的柱子！'
+        : '这条线虽然也能把当前红蓝点分开，但几乎贴着点走，新点稍微晃一点就会判错。';
+      if (svmNewPt) {
+        const [nx, ny] = svmNewPt;
+        const side = svmWide ? (nx - ny > 80 ? '蓝类' : '红类') : (2 * nx - 240 > ny ? '蓝类' : '红类');
+        const col = side === '蓝类' ? 'var(--primary)' : 'var(--error)';
+        const sidePos = side === '蓝类' ? '右上方' : '左下方';
+        msg += `<br/>新点 <strong>(${nx}, ${ny})</strong> 落在分界线${sidePos} → 预测为 <strong style="color:${col}">${side}</strong>！`;
+      }
+      document.getElementById('svm-msg').innerHTML = msg;
+      document.getElementById('svm-wide').classList.toggle('btn-primary', svmWide);
+      document.getElementById('svm-narrow').classList.toggle('btn-primary', !svmWide);
+    }
+    document.getElementById('svm-wide').addEventListener('click', () => { svmWide = true; renderSvm(); });
+    document.getElementById('svm-narrow').addEventListener('click', () => { svmWide = false; renderSvm(); });
+    document.getElementById('svm-test').addEventListener('click', () => {
+      svmNewPt = testPts[testPtr % testPts.length];
+      testPtr++;
+      renderSvm();
+    });
+    renderSvm();
+
+    // ---------- TAB 5: Decision Tree ----------
+    let dtRain = false, dtTemp = true, dtWind = false;
+    function renderDt() {
+      const goRain = dtRain;
+      const goTemp = !dtRain && dtTemp;
+      const goWind = !dtRain && !dtTemp;
+      // outcomes: rain=在家; noRain+warm=去公园; noRain+cool+lightWind=散步; noRain+cool+strongWind=在家
+      let leaf = '';
+      if (dtRain) leaf = 'leaf-home1';
+      else if (dtTemp) leaf = 'leaf-park';
+      else if (!dtWind) leaf = 'leaf-walk';
+      else leaf = 'leaf-home2';
+
+      function box(x, y, w, h, text, active, isLeaf, tone) {
+        let fill = 'var(--background)', stroke = 'var(--border)', fg = 'var(--foreground)';
+        if (active) {
+          if (isLeaf) {
+            fill = tone === 'good' ? 'color-mix(in srgb, var(--success) 22%, var(--card))' : 'color-mix(in srgb, var(--error) 18%, var(--card))';
+            stroke = tone === 'good' ? 'var(--success)' : 'var(--error)';
+          } else {
+            fill = 'color-mix(in srgb, var(--warning) 24%, var(--card))';
+            stroke = 'var(--warning)';
+          }
+        }
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${isLeaf ? 14 : 7}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.2 : 1.3}"/>
+                <text x="${x + w / 2}" y="${y + h / 2 + 4.5}" text-anchor="middle" font-size="12" font-weight="${active ? 700 : 500}" fill="${fg}">${text}</text>`;
+      }
+      function line(x1, y1, x2, y2, active, lbl, lx, ly) {
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${active ? 'var(--warning)' : 'var(--border)'}" stroke-width="${active ? 2.6 : 1.4}"/>
+                <text x="${lx}" y="${ly}" font-size="12" font-weight="${active ? 700 : 400}" fill="${active ? 'var(--foreground)' : 'var(--muted-foreground)'}">${lbl}</text>`;
+      }
+
+      let svg = `<svg viewBox="0 0 400 228" class="w-full max-w-[400px] block">`;
+      svg += line(175, 42, 70, 86, dtRain, '是', 105, 62);
+      svg += line(225, 42, 265, 86, !dtRain, '否', 252, 62);
+      svg += line(240, 118, 175, 166, goTemp, '是', 190, 140);
+      svg += line(290, 118, 318, 166, goWind, '否', 312, 140);
+
+      svg += box(140, 10, 120, 32, '根：下雨吗？', true, false);
+      svg += box(22, 86, 96, 30, '叶：在家 🏠', leaf === 'leaf-home1', true, 'bad');
+      svg += box(200, 86, 130, 32, '温度 ≥ 20°C？', !dtRain, false);
+      svg += box(112, 166, 110, 30, '叶：去公园 🌳', leaf === 'leaf-park', true, 'good');
+      svg += box(265, 166, 104, 30, dtWind ? '叶：大风→在家' : '叶：小风→散步', leaf === 'leaf-walk' || leaf === 'leaf-home2', true, dtWind ? 'bad' : 'good');
+      // tiny wind note
+      svg += `<text x="317" y="216" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">（第 3 层条件：大风吗？）</text>`;
+      svg += `</svg>`;
+      document.getElementById('dt-svg').innerHTML = svg;
+
+      document.getElementById('dt-rain').textContent = `下雨吗：${dtRain ? '下了' : '没下'}`;
+      document.getElementById('dt-rain').classList.toggle('btn-primary', !dtRain);
+      document.getElementById('dt-temp').textContent = `温度 ≥ 20°C：${dtTemp ? '是' : '否'}`;
+      document.getElementById('dt-temp').classList.toggle('btn-primary', dtTemp);
+      document.getElementById('dt-wind').textContent = `大风吗：${dtWind ? '大风' : '小风'}`;
+      document.getElementById('dt-wind').classList.toggle('btn-primary', dtWind);
+
+      const ans = dtRain ? '下雨 → 直接走到左侧叶节点：在家 🏠'
+        : dtTemp ? '没下雨 → 温度够暖 → 去公园 🌳'
+        : dtWind ? '没下雨 → 有点冷 → 大风 → 在家 🏠'
+        : '没下雨 → 有点冷 → 小风 → 散步 🚶';
+      document.getElementById('dt-msg').innerHTML = `<strong>当前路径：</strong>${ans}`;
+    }
+    document.getElementById('dt-rain').addEventListener('click', () => { dtRain = !dtRain; renderDt(); });
+    document.getElementById('dt-temp').addEventListener('click', () => { dtTemp = !dtTemp; renderDt(); });
+    document.getElementById('dt-wind').addEventListener('click', () => { dtWind = !dtWind; renderDt(); });
+    renderDt();
+
+    // ---------- Detailed Decision Tree Overfitting Lab (exact Gini-fitted trees) ----------
+    const dtTrain = [
+      // Left-top Red
+      [36,36,'R',false],[82,46,'R',false],[124,34,'R',false],[52,92,'R',false],[116,98,'R',false],
+      // Left-bottom Red
+      [42,152,'R',false],[90,170,'R',false],[128,148,'R',false],[62,206,'R',false],
+      // Right-bottom Red
+      [184,152,'R',false],[242,154,'R',false],[290,152,'R',false],[206,208,'R',false],
+      // Right-top Blue
+      [174,32,'B',false],[214,26,'B',false],[258,28,'B',false],[296,40,'B',false],
+      [178,72,'B',false],[216,102,'B',false],[288,80,'B',false],[266,106,'B',false],
+      // 3 noisy outliers
+      [240,62,'R',true],[84,68,'B',true],[242,188,'B',true]
+    ];
+    const dtTest = [
+      [66,32,'R'],[122,68,'R'],[72,192,'R'],
+      [214,180,'R'],[284,186,'R'],
+      [196,52,'B'],[292,60,'B'],[192,98,'B'],
+      [234,70,'B'],[246,54,'B'],[92,62,'R'],[236,180,'R']
+    ];
+    const dtTrees = {
+      1: {
+        axis: 'x', t: 151,
+        lo: { leaf: 'R', n: 10, r: 9, b: 1 },
+        hi: { leaf: 'B', n: 14, r: 5, b: 9 }
+      },
+      2: {
+        axis: 'x', t: 151,
+        lo: { axis: 'y', t: 80, lo: { leaf: 'R', n: 4, r: 3, b: 1 }, hi: { leaf: 'R', n: 6, r: 6, b: 0 } },
+        hi: { axis: 'y', t: 129, lo: { leaf: 'B', n: 9, r: 1, b: 8 }, hi: { leaf: 'R', n: 5, r: 4, b: 1 } }
+      },
+      3: {
+        axis: 'x', t: 151,
+        lo: {
+          axis: 'y', t: 80,
+          lo: { axis: 'y', t: 57, lo: { leaf: 'R', n: 3, r: 3, b: 0 }, hi: { leaf: 'B', n: 1, r: 0, b: 1 } },
+          hi: { leaf: 'R', n: 6, r: 6, b: 0 }
+        },
+        hi: {
+          axis: 'y', t: 129,
+          lo: { axis: 'x', t: 228, lo: { leaf: 'B', n: 4, r: 0, b: 4 }, hi: { leaf: 'B', n: 5, r: 1, b: 4 } },
+          hi: { axis: 'y', t: 171, lo: { leaf: 'R', n: 3, r: 3, b: 0 }, hi: { leaf: 'R', n: 2, r: 1, b: 1 } }
+        }
+      },
+      4: {
+        axis: 'x', t: 151,
+        lo: {
+          axis: 'y', t: 80,
+          lo: { axis: 'y', t: 57, lo: { leaf: 'R', n: 3, r: 3, b: 0 }, hi: { leaf: 'B', n: 1, r: 0, b: 1 } },
+          hi: { leaf: 'R', n: 6, r: 6, b: 0 }
+        },
+        hi: {
+          axis: 'y', t: 129,
+          lo: {
+            axis: 'x', t: 228,
+            lo: { leaf: 'B', n: 4, r: 0, b: 4 },
+            hi: { axis: 'x', t: 249, lo: { leaf: 'R', n: 1, r: 1, b: 0 }, hi: { leaf: 'B', n: 4, r: 0, b: 4 } }
+          },
+          hi: {
+            axis: 'y', t: 171,
+            lo: { leaf: 'R', n: 3, r: 3, b: 0 },
+            hi: { axis: 'x', t: 224, lo: { leaf: 'R', n: 1, r: 1, b: 0 }, hi: { leaf: 'B', n: 1, r: 0, b: 1 } }
+          }
+        }
+      }
+    };
+    const dtNotes = {
+      1: '<strong>深度 1（欠拟合）：</strong>只横竖切了 <strong>1 刀</strong>（<code class="font-mono">x &lt; 151</code>），把整个右下角红区都误判成蓝区。训练集和新数据都只有 <strong>75%</strong>。',
+      2: '<strong>深度 2（刚好！泛化最好）：</strong>先切 <code class="font-mono">x &lt; 151</code>，再对右边切 <code class="font-mono">y &lt; 129</code>，完美还原了 L 形红区和右上蓝区。它“忽略”了 3 个偶然标错的噪点，结果训练集 87.5%，<strong>新数据 12/12 全对（100%）！</strong>',
+      3: '<strong>深度 3（开始追噪点）：</strong>为了包住左上那个偶然标错的蓝点，切出了一条横贯左侧的<strong>奇怪蓝带</strong>（<code class="font-mono">57 ≤ y &lt; 80</code>）！训练集涨到 <strong>91.7%</strong>，但新数据反而跌到 <strong>83.3%</strong>（误伤了蓝带里的 2 个正常红点）。',
+      4: '<strong>深度 4（严重过拟合！）：</strong>为了把 3 个噪点全都各自关进“专属小单间”，右下角连正常红点也被切成了单点叶（树图里出现了 <strong>4 个只装 1 个点的橙框叶节点</strong>）！训练集达到 <strong>100% 满分</strong>，但新数据准确率暴跌到 <strong>50%（12 错 6）</strong>——切得越碎、死记偶然差异越多，遇到新数据越容易翻车！'
+    };
+
+    function evalDt(node, x, y) {
+      if (node.leaf) return node.leaf;
+      const v = node.axis === 'x' ? x : y;
+      return evalDt(v < node.t ? node.lo : node.hi, x, y);
+    }
+    function countLeaves(node) {
+      return node.leaf ? 1 : countLeaves(node.lo) + countLeaves(node.hi);
+    }
+    function collectRegions(node, x0, x1, y0, y1, out) {
+      if (node.leaf) { out.push({ x0, x1, y0, y1, cls: node.leaf, n: node.n }); return; }
+      if (node.axis === 'x') {
+        collectRegions(node.lo, x0, node.t, y0, y1, out);
+        collectRegions(node.hi, node.t, x1, y0, y1, out);
+      } else {
+        collectRegions(node.lo, x0, x1, y0, node.t, out);
+        collectRegions(node.hi, x0, x1, node.t, y1, out);
+      }
+    }
+    function collectSplits(node, x0, x1, y0, y1, out) {
+      if (node.leaf) return;
+      if (node.axis === 'x') {
+        out.push({ x1: node.t, y1: y0, x2: node.t, y2: y1 });
+        collectSplits(node.lo, x0, node.t, y0, y1, out);
+        collectSplits(node.hi, node.t, x1, y0, y1, out);
+      } else {
+        out.push({ x1: x0, y1: node.t, x2: x1, y2: node.t });
+        collectSplits(node.lo, x0, x1, y0, node.t, out);
+        collectSplits(node.hi, x0, x1, node.t, y1, out);
+      }
+    }
+
+    const dtMetrics = [1, 2, 3, 4].map(d => {
+      const tr = dtTrees[d];
+      const trOk = dtTrain.filter(([x, y, c]) => evalDt(tr, x, y) === c).length;
+      const teOk = dtTest.filter(([x, y, c]) => evalDt(tr, x, y) === c).length;
+      return {
+        d, leaves: countLeaves(tr),
+        trOk, trPct: (trOk / dtTrain.length) * 100,
+        teOk, tePct: (teOk / dtTest.length) * 100
+      };
+    });
+
+    function renderTreeStruct(tree, depth) {
+      // Assign horizontal coordinates to leaves first, then center internal nodes above children
+      const leaves = [];
+      function layout(node, lvl) {
+        node._lvl = lvl;
+        if (node.leaf) {
+          node._idx = leaves.length;
+          leaves.push(node);
+        } else {
+          layout(node.lo, lvl + 1);
+          layout(node.hi, lvl + 1);
+        }
+      }
+      const clone = JSON.parse(JSON.stringify(tree));
+      layout(clone, 0);
+      const leafGap = 92;
+      const padX = 50;
+      const w = Math.max(460, padX * 2 + (leaves.length - 1) * leafGap);
+      const lvlH = 60;
+      const h = (depth + 1) * lvlH + 20;
+
+      function assignPos(node) {
+        node._y = 28 + node._lvl * lvlH;
+        if (node.leaf) {
+          node._x = padX + node._idx * leafGap;
+        } else {
+          assignPos(node.lo);
+          assignPos(node.hi);
+          node._x = (node.lo._x + node.hi._x) / 2;
+        }
+      }
+      assignPos(clone);
+
+      let edges = '', nodes = '';
+      function draw(node) {
+        if (!node.leaf) {
+          edges += `<line x1="${node._x}" y1="${node._y + 14}" x2="${node.lo._x}" y2="${node.lo._y - 18}" stroke="var(--border)" stroke-width="1.5"/>`;
+          edges += `<line x1="${node._x}" y1="${node._y + 14}" x2="${node.hi._x}" y2="${node.hi._y - 18}" stroke="var(--border)" stroke-width="1.5"/>`;
+          nodes += `<rect x="${node._x - 35}" y="${node._y - 14}" width="70" height="28" rx="6" fill="var(--card)" stroke="var(--foreground)" stroke-width="1.4"/>`;
+          nodes += `<text x="${node._x}" y="${node._y + 4.5}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${node.axis}&lt;${node.t}</text>`;
+          draw(node.lo);
+          draw(node.hi);
+        } else {
+          const isSingleNoise = node.n === 1;
+          const col = node.leaf === 'R' ? 'var(--error)' : 'var(--primary)';
+          const fill = `color-mix(in srgb, ${col} 18%, var(--card))`;
+          const stroke = isSingleNoise ? 'var(--warning)' : col;
+          const sw = isSingleNoise ? 2.5 : 1.5;
+          nodes += `<rect x="${node._x - 37}" y="${node._y - 18}" width="74" height="36" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+          nodes += `<text x="${node._x}" y="${node._y - 2}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${node.leaf === 'R' ? '红' : '蓝'} (${node.n})</text>`;
+          nodes += `<text x="${node._x}" y="${node._y + 13}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${node.r}红${node.b}蓝</text>`;
+        }
+      }
+      draw(clone);
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[440px] max-w-[780px] mx-auto block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">${edges}${nodes}</svg>`;
+    }
+
+    function renderCurve(curD) {
+      const W = 340, H = 150, L = 40, R = 20, T = 28, B = 28;
+      const plotW = W - L - R, plotH = H - T - B;
+      const xOf = d => L + ((d - 1) / 3) * plotW;
+      const yOf = pct => T + ((100 - pct) / 60) * plotH; // range 40%..100%
+
+      let grid = '';
+      [40, 60, 80, 100].forEach(p => {
+        const y = yOf(p);
+        grid += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="var(--card-border)" stroke-width="1"/>`;
+        grid += `<text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${p}%</text>`;
+      });
+      [1, 2, 3, 4].forEach(d => {
+        const x = xOf(d);
+        grid += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="12" fill="${d === curD ? 'var(--foreground)' : 'var(--muted-foreground)'}" font-weight="${d === curD ? 700 : 400}">深度${d}</text>`;
+      });
+      const curX = xOf(curD);
+      grid += `<line x1="${curX}" y1="${T - 4}" x2="${curX}" y2="${H - B}" stroke="var(--warning)" stroke-width="2" stroke-dasharray="4 3"/>`;
+
+      const trPath = dtMetrics.map((m, i) => `${i === 0 ? 'M' : 'L'} ${xOf(m.d)} ${yOf(m.trPct)}`).join(' ');
+      const tePath = dtMetrics.map((m, i) => `${i === 0 ? 'M' : 'L'} ${xOf(m.d)} ${yOf(m.tePct)}`).join(' ');
+      const dots = dtMetrics.map(m => `
+        <circle cx="${xOf(m.d)}" cy="${yOf(m.trPct)}" r="${m.d === curD ? 5.5 : 4}" fill="var(--success)" stroke="var(--card)" stroke-width="1.5"/>
+        <circle cx="${xOf(m.d)}" cy="${yOf(m.tePct)}" r="${m.d === curD ? 5.5 : 4}" fill="var(--primary)" stroke="var(--card)" stroke-width="1.5"/>
+      `).join('');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[420px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">
+          ${grid}
+          <path d="${trPath}" fill="none" stroke="var(--success)" stroke-width="2.4"/>
+          <path d="${tePath}" fill="none" stroke="var(--primary)" stroke-width="2.4"/>
+          ${dots}
+          <line x1="${W - 142}" y1="11" x2="${W - 126}" y2="11" stroke="var(--success)" stroke-width="2.4"/>
+          <text x="${W - 122}" y="15" font-size="12" fill="var(--foreground)">训练</text>
+          <line x1="${W - 84}" y1="11" x2="${W - 68}" y2="11" stroke="var(--primary)" stroke-width="2.4"/>
+          <text x="${W - 64}" y="15" font-size="12" fill="var(--foreground)">测试(新数据)</text>
+        </svg>`;
+    }
+
+    let curDepth = 2;
+    let showTestPts = true;
+    function renderDtDepth() {
+      const tree = dtTrees[curDepth];
+      const metrics = dtMetrics[curDepth - 1];
+      const regions = [], splits = [];
+      collectRegions(tree, 0, 320, 0, 240, regions);
+      collectSplits(tree, 0, 320, 0, 240, splits);
+
+      let svg = `<svg viewBox="0 0 320 240" class="w-full max-w-[420px] block rounded-xl border border-[var(--border)] bg-[var(--background)]">`;
+      regions.forEach(r => {
+        const fill = r.cls === 'R'
+          ? 'color-mix(in srgb, var(--error) 17%, var(--card))'
+          : 'color-mix(in srgb, var(--primary) 17%, var(--card))';
+        svg += `<rect x="${r.x0}" y="${r.y0}" width="${r.x1 - r.x0}" height="${r.y1 - r.y0}" fill="${fill}"/>`;
+      });
+      splits.forEach(s => {
+        svg += `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="var(--foreground)" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.75"/>`;
+      });
+      dtTrain.forEach(([x, y, c, isOut]) => {
+        const col = c === 'R' ? 'var(--error)' : 'var(--primary)';
+        if (isOut) {
+          svg += `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="var(--foreground)" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+        }
+        svg += `<circle cx="${x}" cy="${y}" r="5.5" fill="${col}" stroke="var(--card)" stroke-width="1.2"/>`;
+      });
+      if (showTestPts) {
+        dtTest.forEach(([x, y, c]) => {
+          const ok = evalDt(tree, x, y) === c;
+          const col = c === 'R' ? 'var(--error)' : 'var(--primary)';
+          svg += `<polygon points="${x},${y - 7} ${x + 7},${y} ${x},${y + 7} ${x - 7},${y}" fill="${col}" stroke="var(--foreground)" stroke-width="1.8"/>`;
+          if (!ok) {
+            svg += `<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="var(--warning)" stroke-width="2.2"/>`;
+            svg += `<text x="${x + 11}" y="${y - 9}" font-size="13" font-weight="800" fill="var(--warning)">×</text>`;
+          }
+        });
+      }
+      svg += `</svg>`;
+
+      document.getElementById('dt-depth-svg').innerHTML = svg;
+      const fmtPct = p => `${Number(p.toFixed(1))}%`;
+      document.getElementById('dt-stat-leaves').textContent = `${metrics.leaves} 个`;
+      document.getElementById('dt-stat-train').innerHTML = `<span style="color:var(--success)">${metrics.trOk}/${dtTrain.length} (${fmtPct(metrics.trPct)})</span>`;
+      const testCol = metrics.tePct >= 90 ? 'var(--success)' : (metrics.tePct >= 75 ? 'var(--warning)' : 'var(--error)');
+      document.getElementById('dt-stat-test').innerHTML = `<span style="color:${testCol}">${metrics.teOk}/${dtTest.length} (${fmtPct(metrics.tePct)})</span>`;
+      document.getElementById('dt-curve-svg').innerHTML = renderCurve(curDepth);
+      document.getElementById('dt-struct-svg').innerHTML = renderTreeStruct(tree, curDepth);
+      document.getElementById('dt-depth-msg').innerHTML = dtNotes[curDepth];
+      document.getElementById('dt-toggle-test').textContent = showTestPts ? '隐藏测试集新点' : '显示测试集新点';
+      document.querySelectorAll('[data-depth]').forEach(b => b.classList.toggle('btn-primary', Number(b.dataset.depth) === curDepth));
+    }
+    document.querySelectorAll('[data-depth]').forEach(b => {
+      b.addEventListener('click', () => { curDepth = Number(b.dataset.depth); renderDtDepth(); });
+    });
+    document.getElementById('dt-toggle-test').addEventListener('click', () => { showTestPts = !showTestPts; renderDtDepth(); });
+    renderDtDepth();
+  </script>
+</body>
+</html>
