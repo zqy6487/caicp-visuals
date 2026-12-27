@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>神经网络交互示意图</title>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="nav.js" defer></script>
+<style>
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .tab-btn {
+      padding: 0.5rem 0.875rem;
+      border-radius: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      color: var(--muted-foreground);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+    .tab-btn.active { color: var(--primary-foreground); background: var(--primary); }
+    svg text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="site-nav" data-active="neural-net"></div>
+  <div class="max-w-5xl mx-auto px-4 py-5 space-y-4">
+    <header class="space-y-1">
+      <h1 class="text-lg font-semibold tracking-tight">神经网络交互示意图（神经元・激活函数・训练与推理）</h1>
+      <p class="text-xs text-[var(--muted-foreground)]">拖动滑块或点击按钮，把公式变成看得见的数字变化。</p>
+    </header>
+
+    <nav class="flex gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)]">
+      <button class="tab-btn active" data-tab="neuron">1. 单个神经元怎么算</button>
+      <button class="tab-btn" data-tab="act">2. ReLU 与 Sigmoid 曲线</button>
+      <button class="tab-btn" data-tab="mlp">3. 多层感知机 MLP</button>
+      <button class="tab-btn" data-tab="train">4. 训练 vs 推理</button>
+    </nav>
+
+    <!-- TAB 1: Single Neuron Calculator -->
+    <section id="panel-neuron" class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">一个神经元 = ① 乘权重求和 + 偏置得到 z → ② 过激活函数得到输出</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">权重 <code class="font-mono">w</code> 代表“有多重要”（可正可负）；偏置 <code class="font-mono">b</code> 相当于“门槛/底分”。</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button class="btn btn-primary" id="nr-relu">激活：ReLU</button>
+            <button class="btn" id="nr-sig">激活：Sigmoid</button>
+          </div>
+        </div>
+
+        <div id="nr-svg" class="w-full overflow-x-auto flex justify-center"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">输入 x₁</span><span id="v-x1" class="font-mono font-semibold"></span></div>
+            <input id="s-x1" type="range" min="-3" max="5" step="0.5" value="2" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">权重 w₁</span><span id="v-w1" class="font-mono font-semibold"></span></div>
+            <input id="s-w1" type="range" min="-3" max="3" step="0.5" value="1.5" class="w-full accent-[var(--warning)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">输入 x₂</span><span id="v-x2" class="font-mono font-semibold"></span></div>
+            <input id="s-x2" type="range" min="-3" max="5" step="0.5" value="1" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">权重 w₂</span><span id="v-w2" class="font-mono font-semibold"></span></div>
+            <input id="s-w2" type="range" min="-3" max="3" step="0.5" value="-1" class="w-full accent-[var(--warning)]" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">偏置 b</span><span id="v-b" class="font-mono font-semibold"></span></div>
+            <input id="s-b" type="range" min="-5" max="5" step="0.5" value="-2" class="w-full accent-[var(--success)]" />
+          </label>
+        </div>
+
+        <div id="nr-formula" class="text-xs font-mono bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ReLU & Sigmoid Curves -->
+    <section id="panel-act" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold">拖动 z，同时看 ReLU 和 Sigmoid 的输出</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">特别记住：<code class="font-mono">z = 0</code> 时，<code class="font-mono">ReLU(0) = 0</code>，<code class="font-mono">Sigmoid(0) = 0.5</code>！</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)]">z =</span>
+            <input id="act-z" type="range" min="-5" max="5" step="0.5" value="0" class="accent-[var(--primary)] w-36 sm:w-48" />
+            <span id="act-z-val" class="font-mono font-bold tabular-nums w-8 text-right">0</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-2">
+            <div class="flex items-baseline justify-between">
+              <span class="text-sm font-semibold">ReLU：<code class="font-mono">max(0, z)</code></span>
+              <span id="act-relu-out" class="font-mono font-bold text-[var(--primary)]"></span>
+            </div>
+            <div id="act-relu-svg"></div>
+            <p class="text-xs text-[var(--muted-foreground)]">负数一律“归零关掉”，正数原样放行。计算极快，是隐藏层最常用的激活函数。</p>
+          </div>
+
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-2">
+            <div class="flex items-baseline justify-between">
+              <span class="text-sm font-semibold">Sigmoid：<code class="font-mono">1 / (1 + e⁻ᶻ)</code></span>
+              <span id="act-sig-out" class="font-mono font-bold text-[var(--error)]"></span>
+            </div>
+            <div id="act-sig-svg"></div>
+            <p class="text-xs text-[var(--muted-foreground)]">不管 <code class="font-mono">z</code> 多大或多小，都被压在 <strong>0 和 1 之间</strong>（常用来表示“概率”）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MLP Architecture -->
+    <section id="panel-mlp" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-semibold">多层感知机（MLP）：把很多神经元排成一层层连起来</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">点击下面任意一层，看它负责“提取”什么东西：</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button class="btn btn-primary" data-layer="0">输入层（原始数据）</button>
+          <button class="btn" data-layer="1">隐藏层 1（简单特征）</button>
+          <button class="btn" data-layer="2">隐藏层 2（复杂特征）</button>
+          <button class="btn" data-layer="3">输出层（最终答案）</button>
+        </div>
+        <div id="mlp-svg" class="w-full overflow-x-auto flex justify-center"></div>
+        <p id="mlp-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></p>
+      </div>
+    </section>
+
+    <!-- TAB 4: Training vs Inference -->
+    <section id="panel-train" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">训练（学习改参数） vs 推理（拿学好的直接用）</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">切换模式，点“下一步”看数据往哪边走、权重 <code class="font-mono">w</code> 变不变！</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button class="btn btn-primary" id="ti-mode-train">训练模式（会改 w, b）</button>
+            <button class="btn" id="ti-mode-infer">推理模式（锁死 w, b）</button>
+          </div>
+        </div>
+
+        <div id="ti-svg" class="w-full overflow-x-auto flex justify-center"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-[var(--muted-foreground)]">当前步骤</div>
+            <div id="ti-step-title" class="font-semibold mt-0.5"></div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-[var(--muted-foreground)]">权重 w 的状态</div>
+            <div id="ti-w-state" class="font-mono font-semibold mt-0.5"></div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            <div class="text-[var(--muted-foreground)]">损失（误差）</div>
+            <div id="ti-loss" class="font-mono font-semibold mt-0.5"></div>
+          </div>
+        </div>
+
+        <p id="ti-msg" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2.5"></p>
+
+        <div class="flex items-center gap-2">
+          <button class="btn" id="ti-prev">上一步</button>
+          <button class="btn btn-primary" id="ti-next">下一步</button>
+          <button class="btn" id="ti-reset">重置</button>
+          <span id="ti-counter" class="ml-auto text-xs font-mono text-[var(--muted-foreground)]"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + t));
+      });
+    });
+
+    const sig = z => 1 / (1 + Math.exp(-z));
+    const relu = z => Math.max(0, z);
+    const f2 = n => (Math.abs(n) < 1e-9 ? '0' : Number(n.toFixed(2)).toString());
+
+    // ---------- TAB 1: Single Neuron ----------
+    let nrAct = 'relu';
+    function renderNeuron() {
+      const x1 = Number(document.getElementById('s-x1').value);
+      const w1 = Number(document.getElementById('s-w1').value);
+      const x2 = Number(document.getElementById('s-x2').value);
+      const w2 = Number(document.getElementById('s-w2').value);
+      const b = Number(document.getElementById('s-b').value);
+      const z = x1 * w1 + x2 * w2 + b;
+      const out = nrAct === 'relu' ? relu(z) : sig(z);
+
+      document.getElementById('v-x1').textContent = x1;
+      document.getElementById('v-w1').textContent = w1;
+      document.getElementById('v-x2').textContent = x2;
+      document.getElementById('v-w2').textContent = w2;
+      document.getElementById('v-b').textContent = b;
+
+      const actLabel = nrAct === 'relu' ? 'ReLU' : 'Sigmoid';
+      const svg = `
+        <svg viewBox="0 0 600 185" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/>
+            </marker>
+          </defs>
+          <!-- Inputs -->
+          <circle cx="62" cy="52" r="24" fill="color-mix(in srgb,var(--primary) 16%,var(--card))" stroke="var(--primary)" stroke-width="2"/>
+          <text x="62" y="49" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">x₁</text>
+          <text x="62" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">${x1}</text>
+
+          <circle cx="62" cy="132" r="24" fill="color-mix(in srgb,var(--primary) 16%,var(--card))" stroke="var(--primary)" stroke-width="2"/>
+          <text x="62" y="129" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">x₂</text>
+          <text x="62" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">${x2}</text>
+
+          <!-- Weighted arrows -->
+          <line x1="86" y1="56" x2="213" y2="85" stroke="var(--warning)" stroke-width="2.2" marker-end="url(#arr)"/>
+          <rect x="115" y="42" width="60" height="22" rx="5" fill="var(--card)" stroke="var(--warning)" stroke-width="1.2"/>
+          <text x="145" y="57" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">×w₁=${w1}</text>
+
+          <line x1="86" y1="128" x2="213" y2="99" stroke="var(--warning)" stroke-width="2.2" marker-end="url(#arr)"/>
+          <rect x="115" y="120" width="60" height="22" rx="5" fill="var(--card)" stroke="var(--warning)" stroke-width="1.2"/>
+          <text x="145" y="135" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">×w₂=${w2}</text>
+
+          <!-- Bias input -->
+          <rect x="208" y="142" width="84" height="26" rx="6" fill="color-mix(in srgb,var(--success) 14%,var(--card))" stroke="var(--success)" stroke-width="1.5"/>
+          <text x="250" y="159" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">+ 偏置 b = ${b}</text>
+          <line x1="250" y1="142" x2="250" y2="128" stroke="var(--success)" stroke-width="1.8" marker-end="url(#arr)"/>
+
+          <!-- Sum node -->
+          <circle cx="250" cy="92" r="34" fill="var(--card)" stroke="var(--foreground)" stroke-width="2"/>
+          <text x="250" y="87" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted-foreground)">求和得 z</text>
+          <text x="250" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="var(--foreground)">${f2(z)}</text>
+
+          <!-- Arrow to Activation -->
+          <line x1="284" y1="92" x2="344" y2="92" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Activation box -->
+          <rect x="348" y="60" width="110" height="64" rx="10" fill="color-mix(in srgb,var(--primary) 16%,var(--card))" stroke="var(--primary)" stroke-width="2"/>
+          <text x="403" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="var(--primary)">${actLabel}</text>
+          <text x="403" y="106" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${nrAct === 'relu' ? 'max(0, z)' : '1/(1+e⁻ᶻ)'}</text>
+
+          <!-- Arrow to Output -->
+          <line x1="458" y1="92" x2="504" y2="92" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Output -->
+          <circle cx="540" cy="92" r="30" fill="color-mix(in srgb,var(--success) 20%,var(--card))" stroke="var(--success)" stroke-width="2.2"/>
+          <text x="540" y="87" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted-foreground)">输出</text>
+          <text x="540" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="var(--success)">${nrAct === 'relu' ? f2(out) : out.toFixed(3)}</text>
+        </svg>`;
+      document.getElementById('nr-svg').innerHTML = svg;
+      document.getElementById('nr-formula').innerHTML = `
+        <strong>第 1 步（加权求和 + 偏置）：</strong>z = (${x1} × ${w1}) + (${x2} × ${w2}) + (${b}) = ${f2(x1 * w1)} + ${f2(x2 * w2)} + ${f2(b)} = <strong>${f2(z)}</strong><br/>
+        <strong>第 2 步（激活函数）：</strong>${actLabel}(${f2(z)}) = <strong style="color:var(--success)">${nrAct === 'relu' ? f2(out) : out.toFixed(3)}</strong>
+        ${nrAct === 'relu' && z < 0 ? ' （因为 z 是负数，被 ReLU 直接归零！）' : ''}
+        ${nrAct === 'sig' && Math.abs(z) < 1e-9 ? ' （z = 0 时刚好输出 0.5！）' : ''}
+      `;
+      document.getElementById('nr-relu').classList.toggle('btn-primary', nrAct === 'relu');
+      document.getElementById('nr-sig').classList.toggle('btn-primary', nrAct === 'sig');
+    }
+    ['s-x1','s-w1','s-x2','s-w2','s-b'].forEach(id => document.getElementById(id).addEventListener('input', renderNeuron));
+    document.getElementById('nr-relu').addEventListener('click', () => { nrAct = 'relu'; renderNeuron(); });
+    document.getElementById('nr-sig').addEventListener('click', () => { nrAct = 'sig'; renderNeuron(); });
+    renderNeuron();
+
+    // ---------- TAB 2: Activation Curves ----------
+    const actSlider = document.getElementById('act-z');
+    function drawActPlot(zVal, fn, yMin, yMax, yTicks, color) {
+      const W = 320, H = 178, L = 38, R = 16, T = 16, B = 28;
+      const pw = W - L - R, ph = H - T - B;
+      const xOf = x => L + ((x + 5) / 10) * pw;
+      const yOf = y => T + ((yMax - y) / (yMax - yMin)) * ph;
+
+      let grid = '';
+      yTicks.forEach(t => {
+        const y = yOf(t);
+        grid += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="${t === 0 ? 'var(--border)' : 'var(--card-border)'}" stroke-width="${t === 0 ? 1.5 : 1}"/>`;
+        grid += `<text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${t}</text>`;
+      });
+      [-5, 0, 5].forEach(x => {
+        const px = xOf(x);
+        grid += `<line x1="${px}" y1="${T}" x2="${px}" y2="${H - B}" stroke="${x === 0 ? 'var(--border)' : 'var(--card-border)'}" stroke-width="${x === 0 ? 1.5 : 1}"/>`;
+        grid += `<text x="${px}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${x}</text>`;
+      });
+      let path = '';
+      for (let i = 0; i <= 100; i++) {
+        const x = -5 + i * 0.1;
+        path += `${i === 0 ? 'M' : 'L'} ${xOf(x).toFixed(1)} ${yOf(fn(x)).toFixed(1)} `;
+      }
+      const cx = xOf(zVal), cy = yOf(fn(zVal));
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full block">
+          ${grid}
+          <path d="${path}" fill="none" stroke="${color}" stroke-width="2.6"/>
+          <line x1="${cx}" y1="${H - B}" x2="${cx}" y2="${cy}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="${L}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="${cx}" cy="${cy}" r="6" fill="var(--warning)" stroke="var(--foreground)" stroke-width="1.8"/>
+        </svg>`;
+    }
+    function renderAct() {
+      const z = Number(actSlider.value);
+      document.getElementById('act-z-val').textContent = z;
+      document.getElementById('act-relu-out').textContent = `输出 = ${f2(relu(z))}`;
+      document.getElementById('act-sig-out').textContent = `输出 = ${sig(z).toFixed(3)}`;
+      document.getElementById('act-relu-svg').innerHTML = drawActPlot(z, relu, 0, 5, [0, 2.5, 5], 'var(--primary)');
+      document.getElementById('act-sig-svg').innerHTML = drawActPlot(z, sig, 0, 1, [0, 0.5, 1], 'var(--error)');
+    }
+    actSlider.addEventListener('input', renderAct);
+    renderAct();
+
+    // ---------- TAB 3: MLP ----------
+    const mlpLayers = [
+      { title: '输入层', sub: '像素 / 特征', count: 3, x: 75, msg: '<strong>输入层（接收特征）：</strong>比如把一张图片切成很多小像素数字，或把气温、湿度、时间等特征送进来。这一层不做复杂计算，只负责接数据。' },
+      { title: '隐藏层 1', sub: '找边缘/线条', count: 4, x: 225, msg: '<strong>隐藏层 1（提取简单特征）：</strong>每个神经元都和上一层全部相连（乘权重、求和、加偏置、再过激活函数），学会识别横线、竖线、明暗边缘等简单小特征。' },
+      { title: '隐藏层 2', sub: '拼出局部', count: 3, x: 375, msg: '<strong>隐藏层 2（组合更复杂特征）：</strong>把上一层的“线条”再组合起来，拼出眼睛、耳朵、轮子等更有意义的局部特征——这就是“逐层提取更复杂的特征”！' },
+      { title: '输出层', sub: '给出结果', count: 2, x: 525, msg: '<strong>输出层（给出预测结果）：</strong>把所有高级特征汇总，输出最终答案（比如“猫的概率 0.92，狗的概率 0.08”）。' }
+    ];
+    let curLayer = 0;
+    function nodeYs(count) {
+      const mid = 112, gap = 46;
+      return Array.from({ length: count }, (_, i) => mid + (i - (count - 1) / 2) * gap);
+    }
+    function renderMlp() {
+      let edges = '', nodes = '', labels = '';
+      for (let l = 0; l < mlpLayers.length - 1; l++) {
+        const a = mlpLayers[l], b = mlpLayers[l + 1];
+        const hi = l === curLayer - 1 || l === curLayer;
+        nodeYs(a.count).forEach(ya => {
+          nodeYs(b.count).forEach(yb => {
+            edges += `<line x1="${a.x}" y1="${ya}" x2="${b.x}" y2="${yb}" stroke="${hi ? 'var(--primary)' : 'var(--border)'}" stroke-width="${hi ? 1.5 : 1}" opacity="${hi ? 0.65 : 0.45}"/>`;
+          });
+        });
+      }
+      mlpLayers.forEach((lay, li) => {
+        const act = li === curLayer;
+        const fill = act ? 'var(--warning)' : (li < curLayer ? 'color-mix(in srgb,var(--success) 20%,var(--card))' : 'var(--card)');
+        const stroke = act ? 'var(--warning)' : (li < curLayer ? 'var(--success)' : 'var(--border)');
+        nodeYs(lay.count).forEach(y => {
+          nodes += `<circle cx="${lay.x}" cy="${y}" r="15" fill="${fill}" stroke="${stroke}" stroke-width="${act ? 2.5 : 1.8}"/>`;
+        });
+        labels += `<text x="${lay.x}" y="218" text-anchor="middle" font-size="12" font-weight="${act ? 700 : 600}" fill="${act ? 'var(--foreground)' : 'var(--muted-foreground)'}">${lay.title}</text>`;
+        labels += `<text x="${lay.x}" y="234" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${lay.sub}</text>`;
+      });
+      document.getElementById('mlp-svg').innerHTML = `<svg viewBox="0 0 600 246" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">${edges}${nodes}${labels}</svg>`;
+      document.getElementById('mlp-msg').innerHTML = mlpLayers[curLayer].msg;
+      document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('btn-primary', Number(b.dataset.layer) === curLayer));
+    }
+    document.querySelectorAll('[data-layer]').forEach(b => b.addEventListener('click', () => { curLayer = Number(b.dataset.layer); renderMlp(); }));
+    renderMlp();
+
+    // ---------- TAB 4: Training vs Inference ----------
+    const tiTrainSteps = [
+      { active: 0, w: 'w = 0.2（初始乱猜）', loss: '—', title: '① 前向计算预测', msg: '训练样本顺着箭头<strong>从左到右</strong>穿过网络，用目前的权重算出一个预测值（一开始往往猜得很离谱）。' },
+      { active: 1, w: 'w = 0.2（未改）', loss: 'loss = 0.82（很大！）', title: '② 计算损失', msg: '把预测值和<strong>正确答案</strong>对比，算出“差多少”，这就是<strong>损失（Loss）</strong>。' },
+      { active: 2, w: '准备调整方向', loss: 'loss = 0.82', title: '③ 反向传播梯度', msg: '误差顺着虚线<strong>从右往左</strong>倒传回来，算出每个权重该往大调还是往小调（这就是<strong>梯度</strong>）。' },
+      { active: 3, w: 'w: 0.2 → 0.6（变准了！）', loss: '下一轮降到 0.35', title: '④ 更新权重和偏置', msg: '按照梯度修改所有 <strong>w 和 b</strong>！然后拿下一批数据继续重复 ①→②→③→④，越学越准。' }
+    ];
+    const tiInferSteps = [
+      { active: 0, w: '🔒 w = 1.4（已冻结）', loss: '无需计算', title: '① 输入新样本', msg: '模型已经训练完毕，权重 <strong>w 和偏置 b 全部锁死不再改变</strong>。新照片/新数据从左侧进入。' },
+      { active: 1, w: '🔒 w = 1.4（不变）', loss: '没有标签，不算损失', title: '② 只做一次前向计算', msg: '<strong>没有反向传播、没有更新参数！</strong>直接输出预测结果（速度快、省算力）。' }
+    ];
+    let tiMode = 'train', tiIdx = 0;
+
+    function renderTi() {
+      const steps = tiMode === 'train' ? tiTrainSteps : tiInferSteps;
+      const s = steps[tiIdx];
+      let svg = `<svg viewBox="0 0 600 ${tiMode === 'train' ? 190 : 120}" class="w-full max-w-[600px] block bg-[var(--background)] rounded-xl border border-[var(--card-border)]">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/>
+          </marker>
+          <marker id="arBack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)"/>
+          </marker>
+        </defs>`;
+      function box(x, y, w, h, line1, line2, isAct, col) {
+        const fill = isAct ? `color-mix(in srgb,${col} 22%,var(--card))` : 'var(--card)';
+        const stroke = isAct ? col : 'var(--border)';
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 2.5 : 1.5}"/>
+                <text x="${x + w / 2}" y="${y + 24}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">${line1}</text>
+                <text x="${x + w / 2}" y="${y + 42}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${line2}</text>`;
+      }
+
+      if (tiMode === 'train') {
+        svg += box(24, 30, 118, 54, '输入样本', '带答案标签', s.active === 0, 'var(--primary)');
+        svg += `<line x1="142" y1="57" x2="176" y2="57" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#ar2)"/>`;
+        svg += box(180, 30, 126, 54, '神经网络 (w, b)', '前向算出预测', s.active === 0 || s.active === 3, s.active === 3 ? 'var(--success)' : 'var(--primary)');
+        svg += `<line x1="306" y1="57" x2="340" y2="57" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#ar2)"/>`;
+        svg += box(344, 30, 118, 54, '预测 vs 答案', '计算损失 Loss', s.active === 1, 'var(--warning)');
+        svg += `<line x1="462" y1="57" x2="494" y2="57" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#ar2)"/>`;
+        svg += box(498, 30, 82, 54, '误差', s.active >= 1 ? '0.82' : '?', s.active === 1, 'var(--error)');
+
+        // Backward curve
+        const bkOn = s.active === 2 || s.active === 3;
+        svg += `<path d="M 539 84 L 539 144 Q 539 152 531 152 L 251 152 Q 243 152 243 144 L 243 90" fill="none" stroke="${bkOn ? 'var(--error)' : 'var(--border)'}" stroke-width="${bkOn ? 2.6 : 1.5}" stroke-dasharray="6 4" marker-end="url(#arBack)"/>`;
+        svg += `<rect x="290" y="138" width="204" height="26" rx="6" fill="var(--card)" stroke="${bkOn ? 'var(--error)' : 'var(--border)'}" stroke-width="1.3"/>`;
+        svg += `<text x="392" y="155" text-anchor="middle" font-size="12" font-weight="${bkOn ? 700 : 500}" fill="${bkOn ? 'var(--error)' : 'var(--muted-foreground)'}">反向传播梯度 → 更新 w, b</text>`;
+      } else {
+        svg += box(44, 33, 130, 54, '新输入样本', '没有标准答案', s.active === 0, 'var(--primary)');
+        svg += `<line x1="174" y1="60" x2="226" y2="60" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#ar2)"/>`;
+        svg += box(230, 33, 150, 54, '神经网络 🔒', '参数冻结不动', s.active === 1, 'var(--success)');
+        svg += `<line x1="380" y1="60" x2="430" y2="60" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#ar2)"/>`;
+        svg += box(434, 33, 124, 54, '预测结果', '只走这一趟！', s.active === 1, 'var(--success)');
+      }
+      svg += `</svg>`;
+
+      document.getElementById('ti-svg').innerHTML = svg;
+      document.getElementById('ti-step-title').textContent = s.title;
+      document.getElementById('ti-w-state').textContent = s.w;
+      document.getElementById('ti-loss').textContent = s.loss;
+      document.getElementById('ti-msg').innerHTML = s.msg;
+      document.getElementById('ti-counter').textContent = `第 ${tiIdx + 1} / ${steps.length} 步`;
+      document.getElementById('ti-prev').disabled = tiIdx === 0;
+      document.getElementById('ti-next').disabled = tiIdx === steps.length - 1;
+      document.getElementById('ti-mode-train').classList.toggle('btn-primary', tiMode === 'train');
+      document.getElementById('ti-mode-infer').classList.toggle('btn-primary', tiMode === 'infer');
+    }
+    document.getElementById('ti-mode-train').addEventListener('click', () => { tiMode = 'train'; tiIdx = 0; renderTi(); });
+    document.getElementById('ti-mode-infer').addEventListener('click', () => { tiMode = 'infer'; tiIdx = 0; renderTi(); });
+    document.getElementById('ti-prev').addEventListener('click', () => { if (tiIdx > 0) { tiIdx--; renderTi(); } });
+    document.getElementById('ti-next').addEventListener('click', () => { const len = tiMode === 'train' ? tiTrainSteps.length : tiInferSteps.length; if (tiIdx < len - 1) { tiIdx++; renderTi(); } });
+    document.getElementById('ti-reset').addEventListener('click', () => { tiIdx = 0; renderTi(); });
+    renderTi();
+  </script>
+</body>
+</html>
